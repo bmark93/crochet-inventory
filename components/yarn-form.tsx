@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { THICKNESS_OPTIONS } from "@/lib/constants";
+import type { getDictionary } from "@/lib/i18n/dictionaries";
 import type { Yarn } from "@/lib/generated/prisma/client";
 
 export function YarnForm({
@@ -23,29 +24,32 @@ export function YarnForm({
   allBrands,
   allMaterials,
   action,
+  t,
 }: {
   yarn: Yarn | null;
   allBrands: string[];
   allMaterials: string[];
   action: (formData: FormData) => void;
+  t: ReturnType<typeof getDictionary>;
 }) {
   const [preview, setPreview] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [deletePhoto, setDeletePhoto] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const f = t.yarns.form;
 
   function handleFiles(files: FileList | null) {
-    const f = files?.[0];
-    if (!f) return;
+    const file = files?.[0];
+    if (!file) return;
     if (fileInputRef.current) {
       const dt = new DataTransfer();
-      dt.items.add(f);
+      dt.items.add(file);
       fileInputRef.current.files = dt.files;
     }
     setDeletePhoto(false);
     const reader = new FileReader();
     reader.onload = (e) => setPreview(e.target?.result as string);
-    reader.readAsDataURL(f);
+    reader.readAsDataURL(file);
   }
 
   return (
@@ -62,19 +66,19 @@ export function YarnForm({
           className="text-2xl font-bold"
           style={{ fontFamily: "var(--font-playfair)" }}
         >
-          {yarn ? "Fonal szerkesztése" : "Új fonal"}
+          {yarn ? f.titleEdit : f.titleAdd}
         </h1>
       </div>
 
       <form action={action} className="flex flex-col gap-4">
         <div className="rounded-2xl border bg-card p-5 shadow-sm">
-          <Label className="mb-2 block">Fénykép</Label>
+          <Label className="mb-2 block">{f.photo}</Label>
 
           {yarn?.photoFilename && !preview && !deletePhoto && (
             <div className="mb-3">
               <img
                 src={`/uploads/${yarn.photoFilename}`}
-                alt="jelenlegi kép"
+                alt={f.currentPhoto}
                 className="mb-2 max-h-64 rounded-xl object-contain"
               />
               <div className="flex items-center gap-2">
@@ -87,7 +91,7 @@ export function YarnForm({
                   htmlFor="deletePhoto"
                   className="cursor-pointer text-sm text-destructive"
                 >
-                  Fotó törlése
+                  {f.deletePhoto}
                 </label>
               </div>
             </div>
@@ -99,7 +103,7 @@ export function YarnForm({
           {preview && (
             <img
               src={preview}
-              alt="előnézet"
+              alt={f.preview}
               className="mx-auto mb-3 block max-h-64 rounded-xl object-contain"
             />
           )}
@@ -121,10 +125,10 @@ export function YarnForm({
           >
             <UploadCloud className="mx-auto mb-1 size-8 text-berry" />
             <div className="text-sm font-semibold">
-              Kattints vagy húzd ide a képet
+              {f.dropzone}
             </div>
             <div className="text-xs text-muted-foreground">
-              JPG, PNG, WebP
+              {f.dropzoneHint}
             </div>
             <input
               ref={fileInputRef}
@@ -141,13 +145,13 @@ export function YarnForm({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="brand" className="mb-1.5">
-                Márka
+                {f.brand}
               </Label>
               <Input
                 id="brand"
                 name="brand"
                 list="brandList"
-                placeholder="pl. Drops, Alize, Lang…"
+                placeholder={f.brandPlaceholder}
                 defaultValue={yarn?.brand ?? ""}
               />
               <datalist id="brandList">
@@ -158,13 +162,13 @@ export function YarnForm({
             </div>
             <div>
               <Label htmlFor="material" className="mb-1.5">
-                Anyag
+                {f.material}
               </Label>
               <Input
                 id="material"
                 name="material"
                 list="materialList"
-                placeholder="pl. 100% gyapjú, pamut…"
+                placeholder={f.materialPlaceholder}
                 defaultValue={yarn?.material ?? ""}
               />
               <datalist id="materialList">
@@ -178,11 +182,11 @@ export function YarnForm({
 
         <div className="rounded-2xl border bg-card p-5 shadow-sm">
           <Label htmlFor="thickness" className="mb-1.5">
-            Vastagság
+            {f.thickness}
           </Label>
           <Select name="thickness" defaultValue={yarn?.thickness ?? undefined}>
             <SelectTrigger id="thickness" className="w-full">
-              <SelectValue placeholder="— Válassz —" />
+              <SelectValue placeholder={f.choose} />
             </SelectTrigger>
             <SelectContent>
               {THICKNESS_OPTIONS.map((opt) => (
@@ -195,7 +199,7 @@ export function YarnForm({
         </div>
 
         <div className="rounded-2xl border bg-card p-5 shadow-sm">
-          <Label className="mb-1.5 block">Szín</Label>
+          <Label className="mb-1.5 block">{f.color}</Label>
           <div className="flex items-center gap-3">
             <input
               type="color"
@@ -205,7 +209,7 @@ export function YarnForm({
             />
             <Input
               name="color_name"
-              placeholder="Szín neve (pl. Tengerkék, Mályva…)"
+              placeholder={f.colorNamePlaceholder}
               defaultValue={yarn?.colorName ?? ""}
               className="flex-1"
             />
@@ -216,7 +220,7 @@ export function YarnForm({
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div>
               <Label htmlFor="quantity" className="mb-1.5">
-                Darabszám
+                {f.quantity}
               </Label>
               <Input
                 id="quantity"
@@ -228,26 +232,26 @@ export function YarnForm({
             </div>
             <div>
               <Label htmlFor="weight_grams" className="mb-1.5">
-                Súly (g)
+                {f.weight}
               </Label>
               <Input
                 id="weight_grams"
                 name="weight_grams"
                 type="number"
                 min={0}
-                placeholder="pl. 50"
+                placeholder={f.weightPlaceholder}
                 defaultValue={yarn?.weightGrams ?? ""}
               />
             </div>
             <div className="col-span-2">
               <Label htmlFor="notes" className="mb-1.5">
-                Megjegyzés
+                {f.notes}
               </Label>
               <Textarea
                 id="notes"
                 name="notes"
                 rows={1}
-                placeholder="pl. tű méret…"
+                placeholder={f.notesPlaceholder}
                 defaultValue={yarn?.notes ?? ""}
               />
             </div>
@@ -256,39 +260,39 @@ export function YarnForm({
 
         <div className="rounded-2xl border bg-card p-5 shadow-sm">
           <div className="mb-3 text-xs font-extrabold tracking-wider text-berry uppercase">
-            Beszerzés
+            {f.procurement}
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="barcode" className="mb-1.5">
-                Vonalkód
+                {f.barcode}
               </Label>
               <Input
                 id="barcode"
                 name="barcode"
-                placeholder="pl. 5901234123457"
+                placeholder={f.barcodePlaceholder}
                 defaultValue={yarn?.barcode ?? ""}
               />
             </div>
             <div>
               <Label htmlFor="webshop" className="mb-1.5">
-                Webshop
+                {f.webshop}
               </Label>
               <Input
                 id="webshop"
                 name="webshop"
-                placeholder="pl. woolshop.hu"
+                placeholder={f.webshopPlaceholder}
                 defaultValue={yarn?.webshop ?? ""}
               />
             </div>
             <div>
               <Label htmlFor="cost_price" className="mb-1.5">
-                Bekerülési ár
+                {f.costPrice}
               </Label>
               <Input
                 id="cost_price"
                 name="cost_price"
-                placeholder="pl. 1 200 Ft"
+                placeholder={f.costPricePlaceholder}
                 defaultValue={yarn?.costPrice ?? ""}
               />
             </div>
@@ -297,13 +301,13 @@ export function YarnForm({
 
         <div className="flex gap-2 pb-6">
           <Button type="submit" className="px-6">
-            <Check /> Mentés
+            <Check /> {t.common.save}
           </Button>
           <Button
             variant="outline"
             render={<Link href={yarn ? `/yarns/${yarn.id}` : "/yarns"} />}
           >
-            Mégse
+            {t.common.cancel}
           </Button>
         </div>
       </form>

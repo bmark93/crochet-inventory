@@ -4,6 +4,7 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import type { getDictionary } from "@/lib/i18n/dictionaries";
 
 export type YarnRowData = {
   key: string;
@@ -25,10 +26,13 @@ export function emptyYarnRow(): YarnRowData {
 
 export function ProjectYarnsEditor({
   initialRows,
+  t,
 }: {
   initialRows: YarnRowData[];
+  t: ReturnType<typeof getDictionary>;
 }) {
   const [rows, setRows] = useState<YarnRowData[]>(initialRows);
+  const r = t.yarnRows;
 
   return (
     <div className="flex flex-col gap-2">
@@ -36,19 +40,19 @@ export function ProjectYarnsEditor({
         <div key={row.key} className="flex flex-wrap items-center gap-2 rounded-xl bg-muted p-3">
           <Input
             name="yarn_brand"
-            placeholder="Márka"
+            placeholder={r.brand}
             defaultValue={row.brand}
             className="min-w-[100px] flex-1"
           />
           <Input
             name="yarn_color"
-            placeholder="Szín"
+            placeholder={r.color}
             defaultValue={row.color}
             className="min-w-[100px] flex-1"
           />
           <Input
             name="yarn_amount"
-            placeholder="Mennyiség"
+            placeholder={r.amount}
             defaultValue={row.amount}
             className="w-28"
           />
@@ -56,7 +60,7 @@ export function ProjectYarnsEditor({
             name="yarn_weight"
             type="number"
             min={0}
-            placeholder="Súly (g)"
+            placeholder={r.weight}
             defaultValue={row.weightGrams ?? ""}
             className="w-24"
           />
@@ -78,7 +82,7 @@ export function ProjectYarnsEditor({
         className="self-start"
         onClick={() => setRows((rs) => [...rs, emptyYarnRow()])}
       >
-        + Fonal hozzáadása
+        {r.add}
       </Button>
     </div>
   );

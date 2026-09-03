@@ -2,18 +2,23 @@ import Link from "next/link";
 import { Images, ImageOff } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { SafeImage } from "@/components/safe-image";
+import { getT } from "@/lib/i18n/lang";
+import { countLabel } from "@/lib/i18n/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function SamplesPage() {
-  const samples = await prisma.sample.findMany({ orderBy: { createdAt: "desc" } });
+  const [samples, { lang, t }] = await Promise.all([
+    prisma.sample.findMany({ orderBy: { createdAt: "desc" } }),
+    getT(),
+  ]);
 
   return (
     <div>
       <div className="mb-6 flex items-center gap-3">
         <span className="bg-berry/10 text-berry-dark flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold">
           <Images className="size-3.5" />
-          {samples.length} minta
+          {countLabel(samples.length, lang, t.samples.countUnit, "sample")}
         </span>
       </div>
 
@@ -48,15 +53,15 @@ export default async function SamplesPage() {
           <div className="from-berry/20 to-plum/20 mx-auto mb-4 flex size-20 items-center justify-center rounded-full bg-gradient-to-br">
             <Images className="text-berry size-8" />
           </div>
-          <h3 className="mb-1 text-lg font-bold">Még nincs minta feltöltve</h3>
+          <h3 className="mb-1 text-lg font-bold">{t.samples.noSamplesYet}</h3>
           <p className="mb-3 text-sm text-muted-foreground">
-            Töltsd fel az első minta-fotót!
+            {t.samples.addFirstSample}
           </p>
           <Link
             href="/samples/add"
             className="inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
           >
-            Minta hozzáadása
+            {t.samples.addSampleCta}
           </Link>
         </div>
       )}

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { ProjectForm } from "@/components/project-form";
 import { updateProject } from "@/app/actions/projects";
 import type { YarnRowData } from "@/components/project-yarns-editor";
+import { getT } from "@/lib/i18n/lang";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ export default async function EditProjectPage({
   const { id } = await params;
   const projectId = Number(id);
 
-  const [project, calculations] = await Promise.all([
+  const [project, calculations, { lang, t }] = await Promise.all([
     prisma.project.findUnique({
       where: { id: projectId },
       include: {
@@ -22,6 +23,7 @@ export default async function EditProjectPage({
       },
     }),
     prisma.priceCalculation.findMany({ orderBy: { createdAt: "desc" } }),
+    getT(),
   ]);
   if (!project) notFound();
 
@@ -39,6 +41,8 @@ export default async function EditProjectPage({
       yarnRows={yarnRows}
       allCalculations={calculations}
       action={updateProject.bind(null, projectId)}
+      lang={lang}
+      t={t}
     />
   );
 }

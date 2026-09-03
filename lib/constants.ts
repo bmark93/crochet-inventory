@@ -1,7 +1,10 @@
-export const STATUS_LABELS: Record<string, string> = {
-  active: "Folyamatban",
-  completed: "Kész",
-};
+import type { Lang } from "@/lib/i18n/dictionaries";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+
+export function statusLabels(lang: Lang): Record<string, string> {
+  const t = getDictionary(lang);
+  return { active: t.status.active, completed: t.status.completed };
+}
 
 export const CONTACT_PLATFORMS = ["Instagram", "Facebook", "Személyes"];
 
@@ -19,20 +22,3 @@ export const THICKNESS_OPTIONS = [
 export const PAYMENT_METHODS = ["Revolut", "Raiffeisen Bank", "KP"];
 
 export const SHIPPING_METHODS = ["Csomagautomata", "Személyes átvétel"];
-
-export const HUN_MONTHS = [
-  "Január",
-  "Február",
-  "Március",
-  "Április",
-  "Május",
-  "Június",
-  "Július",
-  "Augusztus",
-  "Szeptember",
-  "Október",
-  "November",
-  "December",
-];
-
-export const HUN_WEEKDAYS = ["H", "K", "Sze", "Cs", "P", "Szo", "V"];

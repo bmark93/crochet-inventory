@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { Yarn } from "@/lib/generated/prisma/client";
 import { SafeImage } from "@/components/safe-image";
+import { getT } from "@/lib/i18n/lang";
 
-export function YarnCard({ yarn }: { yarn: Yarn }) {
+export async function YarnCard({ yarn }: { yarn: Yarn }) {
+  const { t } = await getT();
   const placeholder = (
     <div className="flex h-full w-full items-center justify-center bg-muted">
       <span
@@ -30,10 +32,10 @@ export function YarnCard({ yarn }: { yarn: Yarn }) {
         </div>
         <div className="px-3.5 pt-2.5 pb-1.5">
           <div className="truncate text-sm font-bold">
-            {yarn.brand || "Névtelen fonal"}
+            {yarn.brand || t.yarns.unnamedYarn}
           </div>
           <div className="truncate text-xs text-muted-foreground">
-            {yarn.colorName || "—"}
+            {yarn.colorName || t.common.notSet}
           </div>
           <div className="mt-1.5 flex flex-wrap gap-1">
             {yarn.material && (
@@ -49,7 +51,7 @@ export function YarnCard({ yarn }: { yarn: Yarn }) {
           </div>
         </div>
         <div className="border-t bg-muted px-3.5 py-1.5 text-right text-xs font-bold text-berry">
-          {yarn.quantity ?? 1} db
+          {yarn.quantity ?? 1} {t.yarns.quantitySuffix}
           {yarn.weightGrams ? ` · ${yarn.weightGrams} g` : ""}
         </div>
       </div>

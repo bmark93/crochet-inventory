@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { deleteYarn } from "@/app/actions/yarns";
 import { DeleteButton } from "@/components/delete-button";
 import { SafeImage } from "@/components/safe-image";
+import { getT } from "@/lib/i18n/lang";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export default async function YarnDetailPage({
   const { id } = await params;
   const yarn = await prisma.yarn.findUnique({ where: { id: Number(id) } });
   if (!yarn) notFound();
+  const { t } = await getT();
 
   const placeholder = (
     <div
@@ -38,18 +40,18 @@ export default async function YarnDetailPage({
           className="flex-1 text-2xl font-bold"
           style={{ fontFamily: "var(--font-playfair)" }}
         >
-          {yarn.brand || "Névtelen fonal"}
+          {yarn.brand || t.yarns.unnamedYarn}
         </h1>
         <Button
           variant="outline"
           size="sm"
           render={<Link href={`/yarns/${yarn.id}/edit`} />}
         >
-          <Pencil /> Szerkesztés
+          <Pencil /> {t.common.edit}
         </Button>
         <DeleteButton
           action={deleteYarn.bind(null, yarn.id)}
-          confirmText="Biztosan törlöd ezt a fonalat?"
+          confirmText={t.yarns.confirmDelete}
         />
       </div>
 
@@ -68,17 +70,17 @@ export default async function YarnDetailPage({
         <div className="grid grid-cols-2 gap-4 p-5">
           <div>
             <div className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
-              Darabszám
+              {t.yarns.quantity}
             </div>
             <div className="text-berry text-base font-bold">
-              {yarn.quantity ?? 1} db
+              {yarn.quantity ?? 1} {t.yarns.quantitySuffix}
             </div>
           </div>
 
           {yarn.weightGrams != null && (
             <div>
               <div className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
-                Súly
+                {t.yarns.weight}
               </div>
               <div className="text-base">{yarn.weightGrams} g</div>
             </div>
@@ -86,14 +88,14 @@ export default async function YarnDetailPage({
 
           <div className="col-span-2">
             <div className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
-              Szín
+              {t.yarns.colorLabel}
             </div>
             <div className="mt-1 flex items-center gap-2">
               <span
                 className="size-6 rounded-full border"
                 style={{ background: yarn.colorHex ?? "#ccc" }}
               />
-              <span>{yarn.colorName || "—"}</span>
+              <span>{yarn.colorName || t.common.notSet}</span>
               <code className="text-muted-foreground text-xs">
                 {yarn.colorHex}
               </code>
@@ -118,7 +120,7 @@ export default async function YarnDetailPage({
           {yarn.notes && (
             <div className="col-span-2">
               <div className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
-                Megjegyzés
+                {t.projects.notes}
               </div>
               <div className="text-sm whitespace-pre-line">{yarn.notes}</div>
             </div>
@@ -127,7 +129,7 @@ export default async function YarnDetailPage({
           {(yarn.barcode || yarn.webshop || yarn.costPrice) && (
             <div className="col-span-2">
               <div className="text-muted-foreground mb-1 text-xs font-bold tracking-wide uppercase">
-                Beszerzés
+                {t.yarns.procurement}
               </div>
               <div className="flex flex-wrap gap-4 text-sm">
                 {yarn.barcode && (

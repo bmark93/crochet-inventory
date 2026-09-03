@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, CalendarHeart } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { HUN_MONTHS, HUN_WEEKDAYS, STATUS_LABELS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { getT } from "@/lib/i18n/lang";
+import { activeStatusHintLabel } from "@/lib/i18n/format";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export default async function CalendarPage({
   searchParams,
 }: PageProps<"/calendar">) {
   const sp = await searchParams;
+  const { lang, t } = await getT();
   const today = new Date();
   let year = Number(sp.year) || today.getFullYear();
   let month = Number(sp.month) || today.getMonth() + 1;
@@ -74,7 +76,7 @@ export default async function CalendarPage({
     <div className="mx-auto max-w-5xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold" style={{ fontFamily: "var(--font-playfair)" }}>
-          {HUN_MONTHS[month - 1]} {year}
+          {t.calendar.months[month - 1]} {year}
         </h1>
         <div className="flex gap-2">
           <Link
@@ -87,7 +89,7 @@ export default async function CalendarPage({
             href="/calendar"
             className="rounded-lg border px-3 py-1.5 text-sm hover:bg-accent"
           >
-            Ma
+            {t.calendar.today}
           </Link>
           <Link
             href={`/calendar?year=${next.year}&month=${next.month}`}
@@ -99,7 +101,7 @@ export default async function CalendarPage({
       </div>
 
       <div className="grid grid-cols-7 gap-1.5">
-        {HUN_WEEKDAYS.map((wd) => (
+        {t.calendar.weekdays.map((wd) => (
           <div
             key={wd}
             className="pb-1 text-center text-xs font-bold tracking-wide text-muted-foreground uppercase"
@@ -137,7 +139,7 @@ export default async function CalendarPage({
                       title={p.title ?? undefined}
                       className="truncate rounded-md bg-blue-100 px-1.5 py-0.5 text-xs font-semibold text-blue-700"
                     >
-                      {p.title || "Névtelen"}
+                      {p.title || t.calendar.unnamed}
                     </Link>
                   ))}
                 </>
@@ -153,10 +155,10 @@ export default async function CalendarPage({
             <CalendarHeart className="text-berry size-8" />
           </div>
           <h3 className="mb-1 text-lg font-bold">
-            Nincs határidős, futó projekt ebben a hónapban
+            {t.calendar.noProjectsThisMonth}
           </h3>
           <p className="text-sm text-muted-foreground">
-            A {STATUS_LABELS.active} státuszú projektek határideje jelenik meg itt.
+            {activeStatusHintLabel(lang, t.status.active)}
           </p>
         </div>
       )}

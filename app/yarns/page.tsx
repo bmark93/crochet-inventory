@@ -10,6 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { getT } from "@/lib/i18n/lang";
+import { countLabel } from "@/lib/i18n/format";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +19,7 @@ export default async function YarnListPage({
   searchParams,
 }: PageProps<"/yarns">) {
   const sp = await searchParams;
+  const { lang, t } = await getT();
   const q = typeof sp.q === "string" ? sp.q : "";
   const rawThickness = typeof sp.thickness === "string" ? sp.thickness : "";
   const thickness = rawThickness === "__all__" ? "" : rawThickness;
@@ -65,22 +68,22 @@ export default async function YarnListPage({
           <SearchInput
             name="q"
             defaultValue={q}
-            placeholder="Márka, szín, anyag…"
+            placeholder={t.yarns.searchPlaceholder}
           />
         </div>
         <Select
           name="thickness"
-          items={{ __all__: "Minden vastagság", ...Object.fromEntries(allThicknesses.map((t) => [t, t])) }}
+          items={{ __all__: t.yarns.allThickness, ...Object.fromEntries(allThicknesses.map((th) => [th, th])) }}
           defaultValue={thickness || "__all__"}
         >
           <SelectTrigger className="w-[220px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="__all__">Minden vastagság</SelectItem>
-            {allThicknesses.map((t) => (
-              <SelectItem key={t} value={t}>
-                {t}
+            <SelectItem value="__all__">{t.yarns.allThickness}</SelectItem>
+            {allThicknesses.map((th) => (
+              <SelectItem key={th} value={th}>
+                {th}
               </SelectItem>
             ))}
           </SelectContent>
@@ -89,18 +92,18 @@ export default async function YarnListPage({
           type="submit"
           className="rounded-lg border px-3 py-1.5 text-sm font-semibold hover:bg-accent"
         >
-          Szűrés
+          {t.yarns.filter}
         </button>
         <span className="bg-berry/10 text-berry-dark ml-auto flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold">
           <Layers className="size-3.5" />
-          {yarns.length} fonal
+          {countLabel(yarns.length, lang, t.yarns.countUnit, "yarn")}
         </span>
         {(q || thickness) && (
           <Link
             href="/yarns"
             className="text-muted-foreground hover:text-berry flex items-center gap-1 text-sm"
           >
-            <XCircle className="size-4" /> Törlés
+            <XCircle className="size-4" /> {t.common.clear}
           </Link>
         )}
       </form>
@@ -117,19 +120,19 @@ export default async function YarnListPage({
             <Layers className="text-berry size-8" />
           </div>
           <h3 className="mb-1 text-lg font-bold">
-            {q || thickness ? "Nincs találat" : "Még nincs fonal"}
+            {q || thickness ? t.common.noResults : t.yarns.noYarnsYet}
           </h3>
           <p className="text-muted-foreground mb-3 text-sm">
             {q || thickness
-              ? "Próbálj más keresési feltételt."
-              : "Add hozzá az első fonalat!"}
+              ? t.common.tryDifferentSearch
+              : t.yarns.addFirstYarn}
           </p>
           {!q && !thickness && (
             <Link
               href="/yarns/add"
               className="bg-primary text-primary-foreground inline-flex rounded-lg px-4 py-2 text-sm font-semibold"
             >
-              Fonal hozzáadása
+              {t.yarns.addYarnCta}
             </Link>
           )}
         </div>

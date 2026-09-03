@@ -3,8 +3,10 @@ import { KanbanSquare, XCircle } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { ProjectCard } from "@/components/project-card";
 import { SearchInput } from "@/components/search-input";
-import { STATUS_LABELS } from "@/lib/constants";
+import { statusLabels } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { getT } from "@/lib/i18n/lang";
+import { countLabel } from "@/lib/i18n/format";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +14,8 @@ export default async function ProjectListPage({
   searchParams,
 }: PageProps<"/projects">) {
   const sp = await searchParams;
+  const { lang, t } = await getT();
+  const STATUS_LABELS = statusLabels(lang);
   const q = typeof sp.q === "string" ? sp.q : "";
   const status = typeof sp.status === "string" ? sp.status : "";
 
@@ -49,7 +53,7 @@ export default async function ProjectListPage({
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <form method="get" action="/projects" className="w-full sm:max-w-sm">
           {status && <input type="hidden" name="status" value={status} />}
-          <SearchInput name="q" defaultValue={q} placeholder="Projekt vagy megrendelő neve…" />
+          <SearchInput name="q" defaultValue={q} placeholder={t.projects.searchPlaceholder} />
         </form>
 
         <div className="flex flex-wrap gap-1.5">
@@ -71,14 +75,14 @@ export default async function ProjectListPage({
 
         <span className="bg-berry/10 text-berry-dark ml-auto flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold">
           <KanbanSquare className="size-3.5" />
-          {projects.length} projekt
+          {countLabel(projects.length, lang, t.projects.countUnit, "project")}
         </span>
         {(q || status) && (
           <Link
             href="/projects"
             className="flex items-center gap-1 text-sm text-muted-foreground hover:text-berry"
           >
-            <XCircle className="size-4" /> Törlés
+            <XCircle className="size-4" /> {t.common.clear}
           </Link>
         )}
       </div>
@@ -95,17 +99,17 @@ export default async function ProjectListPage({
             <KanbanSquare className="text-berry size-8" />
           </div>
           <h3 className="mb-1 text-lg font-bold">
-            {q || status ? "Nincs találat" : "Még nincs projekt"}
+            {q || status ? t.common.noResults : t.projects.noProjectsYet}
           </h3>
           <p className="mb-3 text-sm text-muted-foreground">
-            {q || status ? "Próbálj más keresési feltételt." : "Add hozzá az első projektet!"}
+            {q || status ? t.common.tryDifferentSearch : t.projects.addFirstProject}
           </p>
           {!q && !status && (
             <Link
               href="/projects/add"
               className="inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
             >
-              Projekt hozzáadása
+              {t.projects.addProjectCta}
             </Link>
           )}
         </div>

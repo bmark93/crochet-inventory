@@ -21,11 +21,12 @@ import {
   type YarnRowData,
 } from "@/components/project-yarns-editor";
 import {
-  STATUS_LABELS,
+  statusLabels,
   PAYMENT_METHODS,
   SHIPPING_METHODS,
   CONTACT_PLATFORMS,
 } from "@/lib/constants";
+import type { Lang, getDictionary } from "@/lib/i18n/dictionaries";
 import type {
   Project,
   ProjectPhoto,
@@ -38,18 +39,27 @@ type FullProject = Project & {
   attachments: ProjectAttachment[];
 };
 
+type Dict = ReturnType<typeof getDictionary>;
+
 export function ProjectForm({
   project,
   yarnRows,
   allCalculations,
   action,
+  lang,
+  t,
 }: {
   project: FullProject | null;
   yarnRows: YarnRowData[];
   allCalculations: PriceCalculation[];
   action: (formData: FormData) => void;
+  lang: Lang;
+  t: Dict;
 }) {
   const backHref = project ? `/projects/${project.id}` : "/projects";
+  const f = t.projects.form;
+  const STATUS_LABELS = statusLabels(lang);
+  const dateLocale = lang === "en" ? "en-GB" : "hu-HU";
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -61,7 +71,7 @@ export function ProjectForm({
           className="text-2xl font-bold"
           style={{ fontFamily: "var(--font-playfair)" }}
         >
-          {project ? "Projekt szerkesztése" : "Új projekt"}
+          {project ? f.titleEdit : f.titleAdd}
         </h1>
       </div>
 
@@ -69,29 +79,29 @@ export function ProjectForm({
         {/* Alapadatok */}
         <div className="rounded-2xl border bg-card p-5 shadow-sm">
           <div className="mb-3 text-xs font-extrabold tracking-wider text-berry uppercase">
-            Alapadatok
+            {f.basics}
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <Label htmlFor="title" className="mb-1.5">Projekt neve</Label>
-              <Input id="title" name="title" placeholder="pl. Babatakaró, Nyári pulóver…" defaultValue={project?.title ?? ""} />
+              <Label htmlFor="title" className="mb-1.5">{f.name}</Label>
+              <Input id="title" name="title" placeholder={f.namePlaceholder} defaultValue={project?.title ?? ""} />
             </div>
             <div>
-              <Label htmlFor="customer_name" className="mb-1.5">Megrendelő neve</Label>
-              <Input id="customer_name" name="customer_name" placeholder="pl. Kovács Anna" defaultValue={project?.customerName ?? ""} />
+              <Label htmlFor="customer_name" className="mb-1.5">{f.customerName}</Label>
+              <Input id="customer_name" name="customer_name" placeholder={f.customerNamePlaceholder} defaultValue={project?.customerName ?? ""} />
             </div>
             <div>
-              <Label htmlFor="contact_platform" className="mb-1.5">Kapcsolattartás platformja</Label>
+              <Label htmlFor="contact_platform" className="mb-1.5">{f.contactPlatform}</Label>
               <Select
                 name="contact_platform"
-                items={{ __none__: "— Válassz —", ...Object.fromEntries(CONTACT_PLATFORMS.map((m) => [m, m])) }}
+                items={{ __none__: f.choose, ...Object.fromEntries(CONTACT_PLATFORMS.map((m) => [m, m])) }}
                 defaultValue={project?.contactPlatform || "__none__"}
               >
                 <SelectTrigger id="contact_platform" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__none__">— Válassz —</SelectItem>
+                  <SelectItem value="__none__">{f.choose}</SelectItem>
                   {CONTACT_PLATFORMS.map((m) => (
                     <SelectItem key={m} value={m}>
                       {m}
@@ -101,15 +111,15 @@ export function ProjectForm({
               </Select>
             </div>
             <div>
-              <Label htmlFor="price" className="mb-1.5">Eladási ár</Label>
-              <Input id="price" name="price" placeholder="pl. 8 500 Ft" defaultValue={project?.price ?? ""} />
+              <Label htmlFor="price" className="mb-1.5">{f.salePrice}</Label>
+              <Input id="price" name="price" placeholder={f.salePricePlaceholder} defaultValue={project?.price ?? ""} />
             </div>
             <div>
-              <Label htmlFor="material_cost" className="mb-1.5">Anyag ár</Label>
-              <Input id="material_cost" name="material_cost" placeholder="pl. 3 000 Ft" defaultValue={project?.materialCost ?? ""} />
+              <Label htmlFor="material_cost" className="mb-1.5">{f.materialCost}</Label>
+              <Input id="material_cost" name="material_cost" placeholder={f.materialCostPlaceholder} defaultValue={project?.materialCost ?? ""} />
             </div>
             <div>
-              <Label htmlFor="deadline" className="mb-1.5">Határidő</Label>
+              <Label htmlFor="deadline" className="mb-1.5">{f.deadline}</Label>
               <Input
                 id="deadline"
                 name="deadline"
@@ -122,7 +132,7 @@ export function ProjectForm({
               />
             </div>
             <div>
-              <Label htmlFor="status" className="mb-1.5">Státusz</Label>
+              <Label htmlFor="status" className="mb-1.5">{f.status}</Label>
               <Select name="status" items={STATUS_LABELS} defaultValue={project?.status ?? "active"}>
                 <SelectTrigger id="status" className="w-full">
                   <SelectValue />
@@ -137,38 +147,38 @@ export function ProjectForm({
               </Select>
             </div>
             <div className="sm:col-span-2">
-              <Label htmlFor="notes" className="mb-1.5">Megjegyzés</Label>
-              <Textarea id="notes" name="notes" rows={3} placeholder="Mintalink, méretek, különleges kérések…" defaultValue={project?.notes ?? ""} />
+              <Label htmlFor="notes" className="mb-1.5">{f.notes}</Label>
+              <Textarea id="notes" name="notes" rows={3} placeholder={f.notesPlaceholder} defaultValue={project?.notes ?? ""} />
             </div>
           </div>
         </div>
 
-        {/* Fizetés */}
+        {/* Payment */}
         <div className="rounded-2xl border bg-card p-5 shadow-sm">
           <div className="mb-3 text-xs font-extrabold tracking-wider text-berry uppercase">
-            Fizetés
+            {f.payment}
           </div>
 
           <div className="flex flex-col gap-4">
             <div className="rounded-xl bg-muted p-4">
-              <div className="mb-3 text-sm font-bold">Előleg</div>
+              <div className="mb-3 text-sm font-bold">{f.advance}</div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="advance_amount" className="mb-1.5">Előleg összege</Label>
-                  <Input id="advance_amount" name="advance_amount" placeholder="pl. 2 000 Ft" defaultValue={project?.advanceAmount ?? ""} />
+                  <Label htmlFor="advance_amount" className="mb-1.5">{f.advanceAmount}</Label>
+                  <Input id="advance_amount" name="advance_amount" placeholder={f.advanceAmountPlaceholder} defaultValue={project?.advanceAmount ?? ""} />
                 </div>
                 <div>
-                  <Label htmlFor="advance_payment_method" className="mb-1.5">Előleg fizetési módja</Label>
+                  <Label htmlFor="advance_payment_method" className="mb-1.5">{f.advanceMethod}</Label>
                   <Select
                     name="advance_payment_method"
-                    items={{ __none__: "— Válassz —", ...Object.fromEntries(PAYMENT_METHODS.map((m) => [m, m])) }}
+                    items={{ __none__: f.choose, ...Object.fromEntries(PAYMENT_METHODS.map((m) => [m, m])) }}
                     defaultValue={project?.advancePaymentMethod || "__none__"}
                   >
                     <SelectTrigger id="advance_payment_method" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="__none__">— Válassz —</SelectItem>
+                      <SelectItem value="__none__">{f.choose}</SelectItem>
                       {PAYMENT_METHODS.map((m) => (
                         <SelectItem key={m} value={m}>
                           {m}
@@ -184,10 +194,10 @@ export function ProjectForm({
                     value="1"
                     defaultChecked={project?.isAdvancePaid ?? false}
                   />
-                  <Label htmlFor="is_advance_paid" className="cursor-pointer">Előleg kifizetve</Label>
+                  <Label htmlFor="is_advance_paid" className="cursor-pointer">{f.advancePaid}</Label>
                 </div>
                 <InvoiceField
-                  label="Előlegszámla"
+                  label={f.advanceInvoice}
                   fileFieldName="advance_invoice"
                   deleteFieldName="delete_advance_invoice"
                   existingFilename={project?.advanceInvoiceFilename ?? null}
@@ -197,20 +207,20 @@ export function ProjectForm({
             </div>
 
             <div className="rounded-xl bg-muted p-4">
-              <div className="mb-3 text-sm font-bold">Fennmaradó összeg</div>
+              <div className="mb-3 text-sm font-bold">{f.remaining}</div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="remaining_payment_method" className="mb-1.5">Fennmaradó fizetési módja</Label>
+                  <Label htmlFor="remaining_payment_method" className="mb-1.5">{f.remainingMethod}</Label>
                   <Select
                     name="remaining_payment_method"
-                    items={{ __none__: "— Válassz —", ...Object.fromEntries(PAYMENT_METHODS.map((m) => [m, m])) }}
+                    items={{ __none__: f.choose, ...Object.fromEntries(PAYMENT_METHODS.map((m) => [m, m])) }}
                     defaultValue={project?.remainingPaymentMethod || "__none__"}
                   >
                     <SelectTrigger id="remaining_payment_method" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="__none__">— Válassz —</SelectItem>
+                      <SelectItem value="__none__">{f.choose}</SelectItem>
                       {PAYMENT_METHODS.map((m) => (
                         <SelectItem key={m} value={m}>
                           {m}
@@ -226,10 +236,10 @@ export function ProjectForm({
                     value="1"
                     defaultChecked={project?.isRemainingPaid ?? false}
                   />
-                  <Label htmlFor="is_remaining_paid" className="cursor-pointer">Fennmaradó kifizetve</Label>
+                  <Label htmlFor="is_remaining_paid" className="cursor-pointer">{f.remainingPaid}</Label>
                 </div>
                 <InvoiceField
-                  label="Végszámla"
+                  label={f.finalInvoice}
                   fileFieldName="final_invoice"
                   deleteFieldName="delete_final_invoice"
                   existingFilename={project?.finalInvoiceFilename ?? null}
@@ -240,22 +250,22 @@ export function ProjectForm({
           </div>
         </div>
 
-        {/* Szállítás */}
+        {/* Shipping */}
         <div className="rounded-2xl border bg-card p-5 shadow-sm">
           <div className="mb-3 text-xs font-extrabold tracking-wider text-berry uppercase">
-            Szállítás
+            {f.shipping}
           </div>
-          <Label htmlFor="shipping_method" className="mb-1.5">Csomagküldés módja</Label>
+          <Label htmlFor="shipping_method" className="mb-1.5">{f.shippingMethod}</Label>
           <Select
             name="shipping_method"
-            items={{ __none__: "— Válassz —", ...Object.fromEntries(SHIPPING_METHODS.map((m) => [m, m])) }}
+            items={{ __none__: f.choose, ...Object.fromEntries(SHIPPING_METHODS.map((m) => [m, m])) }}
             defaultValue={project?.shippingMethod || "__none__"}
           >
             <SelectTrigger id="shipping_method" className="w-[260px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__none__">— Válassz —</SelectItem>
+              <SelectItem value="__none__">{f.choose}</SelectItem>
               {SHIPPING_METHODS.map((m) => (
                 <SelectItem key={m} value={m}>
                   {m}
@@ -265,33 +275,35 @@ export function ProjectForm({
           </Select>
         </div>
 
-        {/* Képek */}
-        <PhotosField existingPhotos={project?.photos ?? []} />
+        {/* Photos */}
+        <PhotosField existingPhotos={project?.photos ?? []} f={f} />
 
-        {/* Csatolmányok */}
-        <AttachmentsField existingAttachments={project?.attachments ?? []} />
+        {/* Attachments */}
+        <AttachmentsField existingAttachments={project?.attachments ?? []} f={f} />
 
-        {/* Felhasznált fonalak */}
+        {/* Yarns used */}
         <div className="rounded-2xl border bg-card p-5 shadow-sm">
           <div className="mb-3 text-xs font-extrabold tracking-wider text-berry uppercase">
-            Felhasznált fonalak
+            {f.yarnsUsed}
           </div>
-          <ProjectYarnsEditor initialRows={yarnRows} />
+          <ProjectYarnsEditor initialRows={yarnRows} t={t} />
         </div>
 
-        {/* Ajánlat linkelése */}
+        {/* Link a quote */}
         <CalculationsField
           allCalculations={allCalculations}
           currentProjectId={project?.id ?? null}
+          f={f}
+          dateLocale={dateLocale}
         />
 
-        {/* Bónusz */}
+        {/* Bonus */}
         <div className="from-amber-50 to-berry/5 rounded-2xl border bg-gradient-to-br p-5 shadow-sm">
           <div className="mb-3 text-xs font-extrabold tracking-wider text-berry uppercase">
-            🎬 Bónusz <span className="font-normal text-muted-foreground normal-case tracking-normal">(nem kötelező)</span>
+            {f.bonus} <span className="font-normal text-muted-foreground normal-case tracking-normal">{f.bonusOptional}</span>
           </div>
           <Label htmlFor="family_guy_episodes" className="mb-1.5">
-            Hány Family Guy részt néztél eközben?
+            {f.bonusQuestion}
           </Label>
           <Input
             id="family_guy_episodes"
@@ -306,10 +318,10 @@ export function ProjectForm({
 
         <div className="flex gap-2 pb-6">
           <Button type="submit" className="px-6">
-            <Check /> Mentés
+            <Check /> {t.common.save}
           </Button>
           <Button variant="outline" render={<Link href={backHref} />}>
-            Mégse
+            {t.common.cancel}
           </Button>
         </div>
       </form>
@@ -360,7 +372,13 @@ function InvoiceField({
   );
 }
 
-function PhotosField({ existingPhotos }: { existingPhotos: ProjectPhoto[] }) {
+function PhotosField({
+  existingPhotos,
+  f,
+}: {
+  existingPhotos: ProjectPhoto[];
+  f: Dict["projects"]["form"];
+}) {
   const [removedIds, setRemovedIds] = useState<number[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -380,7 +398,7 @@ function PhotosField({ existingPhotos }: { existingPhotos: ProjectPhoto[] }) {
   return (
     <div className="rounded-2xl border bg-card p-5 shadow-sm">
       <div className="mb-3 text-xs font-extrabold tracking-wider text-berry uppercase">
-        Képek
+        {f.photos}
       </div>
 
       {existingPhotos.length > 0 && (
@@ -438,8 +456,8 @@ function PhotosField({ existingPhotos }: { existingPhotos: ProjectPhoto[] }) {
         }}
       >
         <UploadCloud className="mx-auto mb-1 size-7 text-berry" />
-        <div className="text-sm font-semibold">Kattints vagy húzd ide a képeket</div>
-        <div className="text-xs text-muted-foreground">JPG, PNG, WebP – több kép egyszerre is</div>
+        <div className="text-sm font-semibold">{f.photosDropzone}</div>
+        <div className="text-xs text-muted-foreground">{f.photosHint}</div>
         <input
           ref={inputRef}
           type="file"
@@ -456,8 +474,10 @@ function PhotosField({ existingPhotos }: { existingPhotos: ProjectPhoto[] }) {
 
 function AttachmentsField({
   existingAttachments,
+  f,
 }: {
   existingAttachments: ProjectAttachment[];
+  f: Dict["projects"]["form"];
 }) {
   const [removedIds, setRemovedIds] = useState<number[]>([]);
   const [newFiles, setNewFiles] = useState<string[]>([]);
@@ -476,7 +496,7 @@ function AttachmentsField({
   return (
     <div className="rounded-2xl border bg-card p-5 shadow-sm">
       <div className="mb-3 text-xs font-extrabold tracking-wider text-berry uppercase">
-        Csatolmányok <span className="font-normal text-muted-foreground normal-case tracking-normal">(minták, PDF-ek, bármi)</span>
+        {f.attachments} <span className="font-normal text-muted-foreground normal-case tracking-normal">{f.attachmentsHint}</span>
       </div>
 
       {existingAttachments.length > 0 && (
@@ -535,8 +555,8 @@ function AttachmentsField({
         }}
       >
         <Paperclip className="mx-auto mb-1 size-7 text-berry" />
-        <div className="text-sm font-semibold">Kattints vagy húzd ide a fájlokat</div>
-        <div className="text-xs text-muted-foreground">PDF, Word, kép – bármilyen formátum</div>
+        <div className="text-sm font-semibold">{f.attachmentsDropzone}</div>
+        <div className="text-xs text-muted-foreground">{f.attachmentsHint2}</div>
         <input
           ref={inputRef}
           type="file"
@@ -553,9 +573,13 @@ function AttachmentsField({
 function CalculationsField({
   allCalculations,
   currentProjectId,
+  f,
+  dateLocale,
 }: {
   allCalculations: PriceCalculation[];
   currentProjectId: number | null;
+  f: Dict["projects"]["form"];
+  dateLocale: string;
 }) {
   const [selectedIds, setSelectedIds] = useState<number[]>(
     allCalculations
@@ -567,14 +591,14 @@ function CalculationsField({
     <div className="rounded-2xl border bg-card p-5 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
         <div className="text-xs font-extrabold tracking-wider text-berry uppercase">
-          Ajánlat linkelése
+          {f.linkQuote}
         </div>
         <Link
           href="/calculator/add"
           target="_blank"
           className="text-xs font-semibold text-berry underline"
         >
-          + Új ajánlat
+          {f.newQuote}
         </Link>
       </div>
 
@@ -602,25 +626,22 @@ function CalculationsField({
                   }
                 />
                 <span className="flex-1">
-                  {c.title || `#${c.id} névtelen ajánlat`}
+                  {c.title || `#${c.id}`}
                   {linkedElsewhere && (
                     <span className="ml-1.5 text-xs text-muted-foreground">
-                      (másik projekthez rendelve)
+                      {f.linkedElsewhere}
                     </span>
                   )}
                 </span>
                 <span className="font-bold text-berry">
-                  {(c.total ?? 0).toLocaleString("hu-HU")} Ft
+                  {(c.total ?? 0).toLocaleString(dateLocale)} Ft
                 </span>
               </label>
             );
           })}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          Még nincs elkészített ajánlat. Hozz létre egyet az Árkalkulátorban, majd
-          rendeld hozzá ehhez a projekthez.
-        </p>
+        <p className="text-sm text-muted-foreground">{f.noQuotesYet}</p>
       )}
     </div>
   );

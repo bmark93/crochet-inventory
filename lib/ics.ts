@@ -22,14 +22,18 @@ function escapeIcs(s: string): string {
     .replace(/\n/g, "\\n");
 }
 
-export function generateIcs(project: Project): string {
+export function generateIcs(project: Project, lang: "hu" | "en" = "hu"): string {
   const deadline = project.deadline ?? new Date();
   const dtstart = formatDateOnly(deadline);
   const dtend = formatDateOnly(new Date(deadline.getTime() + 24 * 60 * 60 * 1000));
   const dtstamp = formatDateStamp(new Date());
 
+  const untitled = lang === "en" ? "Project" : "Projekt";
+  const reminder =
+    lang === "en" ? "Reminder: deadline in 1 week" : "Emlékeztető: 1 hét múlva határidő";
+
   const summary = escapeIcs(
-    `${project.title || "Projekt"}${project.customerName ? ` – ${project.customerName}` : ""}`
+    `${project.title || untitled}${project.customerName ? ` – ${project.customerName}` : ""}`
   );
   const description = escapeIcs(project.notes ?? "");
 
@@ -46,7 +50,7 @@ export function generateIcs(project: Project): string {
     `DESCRIPTION:${description}`,
     "BEGIN:VALARM",
     "ACTION:DISPLAY",
-    `DESCRIPTION:${escapeIcs(`Emlékeztető: 1 hét múlva határidő – ${project.title || "Projekt"}`)}`,
+    `DESCRIPTION:${escapeIcs(`${reminder} – ${project.title || untitled}`)}`,
     "TRIGGER:-P7D",
     "END:VALARM",
     "END:VEVENT",

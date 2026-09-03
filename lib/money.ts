@@ -3,11 +3,15 @@ export function parseMoney(value: string | null | undefined): number | null {
   return digits ? parseInt(digits, 10) : null;
 }
 
-export function formatDuration(totalSeconds: number): string {
+export function formatDuration(
+  totalSeconds: number,
+  lang: "hu" | "en" = "hu"
+): string {
   const seconds = Math.max(0, totalSeconds);
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
-  return `${hours}ó ${String(minutes).padStart(2, "0")}p`;
+  const [h, m] = lang === "en" ? ["h", "m"] : ["ó", "p"];
+  return `${hours}${h} ${String(minutes).padStart(2, "0")}${m}`;
 }
 
 export function toIntOrNull(value: string | null | undefined): number | null {

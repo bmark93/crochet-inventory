@@ -1,11 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { YarnForm } from "@/components/yarn-form";
 import { createYarn } from "@/app/actions/yarns";
+import { getT } from "@/lib/i18n/lang";
 
 export const dynamic = "force-dynamic";
 
 export default async function AddYarnPage() {
-  const [brands, materials] = await Promise.all([
+  const [brands, materials, { t }] = await Promise.all([
     prisma.yarn.findMany({
       select: { brand: true },
       distinct: ["brand"],
@@ -14,6 +15,7 @@ export default async function AddYarnPage() {
       select: { material: true },
       distinct: ["material"],
     }),
+    getT(),
   ]);
 
   return (
@@ -25,6 +27,7 @@ export default async function AddYarnPage() {
         .filter((m): m is string => !!m)
         .sort()}
       action={createYarn}
+      t={t}
     />
   );
 }

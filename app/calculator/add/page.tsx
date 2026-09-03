@@ -2,8 +2,11 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { CalculatorForm } from "@/components/calculator-form";
 import { createCalculation } from "@/app/actions/calculations";
+import { getT } from "@/lib/i18n/lang";
 
-export default function AddCalculatorPage() {
+export default async function AddCalculatorPage() {
+  const { lang, t } = await getT();
+
   return (
     <div className="mx-auto max-w-xl">
       <div className="mb-6 flex items-center gap-3">
@@ -11,11 +14,11 @@ export default function AddCalculatorPage() {
           ←
         </Button>
         <h1 className="text-2xl font-bold" style={{ fontFamily: "var(--font-playfair)" }}>
-          Új árkalkuláció
+          {t.calculator.formTitle}
         </h1>
       </div>
 
-      <CalculatorForm action={createCalculation} />
+      <CalculatorForm action={createCalculation} lang={lang} t={t} />
     </div>
   );
 }

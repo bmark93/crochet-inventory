@@ -1,20 +1,20 @@
 # Horgoltkák
 
-Készítői nyilvántartó és árkalkulátor kézműves horgolás vállalkozásokhoz — fonalkészlet, projektek, minták, naptár és ajánlatok egy helyen.
+Inventory and quote calculator for a handmade crochet business — yarn stock, projects, samples, calendar and price quotes in one place.
 
-## Funkciók
+## Features
 
-- **Projektek** — megrendelések nyomon követése státusszal, határidővel, fizetéssel, számlákkal és naptárba exportálással (.ics)
-- **Fonalkészlet** — a raktáron lévő fonalak nyilvántartása márka, szín, anyag és vastagság szerint
-- **Minták** — elkészült minták galériája
-- **Naptár** — a projekt határidők havi nézetben
-- **Árkalkulátor** — költségtételek (fonal, minta, munkaidő, csomagolás stb.) alapján számolt ajánlatok, amik hozzárendelhetők egy projekthez
+- **Projects** — track orders with status, deadline, payments, invoices and calendar export (.ics)
+- **Yarn stock** — inventory of yarn on hand by brand, color, material and thickness
+- **Samples** — gallery of finished sample pieces
+- **Calendar** — monthly view of project deadlines
+- **Price calculator** — quotes built from cost line items (yarn, pattern, labor, packaging, etc.), which can be linked to a project
 
-## Technológia
+## Tech stack
 
 Next.js (App Router) · Prisma + SQLite · Tailwind CSS
 
-## Fejlesztés
+## Development
 
 ```bash
 npm install
@@ -22,12 +22,12 @@ npx prisma generate --config prisma7.config.ts
 npm run dev
 ```
 
-A `DATABASE_URL`, `UPLOAD_DIR` és `ATTACH_DIR` környezeti változókat a `.env` / `.env.local` fájlokban kell beállítani.
+Set `DATABASE_URL`, `UPLOAD_DIR` and `ATTACH_DIR` in `.env` / `.env.local`.
 
-## Éles futtatás (Docker)
+## Production (Docker)
 
 ```bash
 docker compose up -d --build
 ```
 
-A konténer indításkor automatikusan létrehozza/frissíti az SQLite adatbázis sémáját (`prisma db push`), majd elindítja az appot a `8000`-es porton. A `data`, `uploads` és `attachments` mappák kötetként vannak csatolva, így a tartalom túléli az újraépítést.
+On startup the container automatically creates/updates the SQLite database schema (`prisma db push`) and then starts the app on port `8000`. The `data`, `uploads` and `attachments` folders are mounted as volumes, so content survives rebuilds.

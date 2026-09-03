@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DeleteButton } from "@/components/delete-button";
 import { SafeImage } from "@/components/safe-image";
 import { deleteSample } from "@/app/actions/samples";
+import { getT } from "@/lib/i18n/lang";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export default async function SampleDetailPage({
   const { id } = await params;
   const sample = await prisma.sample.findUnique({ where: { id: Number(id) } });
   if (!sample) notFound();
+  const { t } = await getT();
 
   return (
     <div className="mx-auto max-w-xl">
@@ -23,11 +25,11 @@ export default async function SampleDetailPage({
           ←
         </Button>
         <h1 className="flex-1 text-2xl font-bold" style={{ fontFamily: "var(--font-playfair)" }}>
-          {sample.title || "Minta"}
+          {sample.title || t.samples.unnamedSample}
         </h1>
         <DeleteButton
           action={deleteSample.bind(null, sample.id)}
-          confirmText="Biztosan törlöd ezt a mintát?"
+          confirmText={t.samples.confirmDelete}
         />
       </div>
 

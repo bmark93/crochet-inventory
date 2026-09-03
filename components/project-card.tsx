@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { ImageIcon, User } from "lucide-react";
 import type { Project, ProjectPhoto } from "@/lib/generated/prisma/client";
-import { STATUS_LABELS } from "@/lib/constants";
+import { statusLabels } from "@/lib/constants";
 import { DeadlineBadge } from "@/components/deadline-badge";
 import { SafeImage } from "@/components/safe-image";
+import { getT } from "@/lib/i18n/lang";
 
-export function ProjectCard({
+export async function ProjectCard({
   project,
 }: {
   project: Project & { photos: ProjectPhoto[] };
 }) {
+  const { lang, t } = await getT();
+  const STATUS_LABELS = statusLabels(lang);
   const placeholder = (
     <div className="flex h-full w-full items-center justify-center">
       <ImageIcon className="size-8 text-white/40" />
@@ -42,7 +45,7 @@ export function ProjectCard({
             className="line-clamp-2 text-base leading-tight font-bold"
             style={{ fontFamily: "var(--font-playfair)" }}
           >
-            {project.title || "Névtelen projekt"}
+            {project.title || t.projects.unnamedProject}
           </h3>
           {project.customerName && (
             <div className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
