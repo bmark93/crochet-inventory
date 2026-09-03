@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/lib/generated/prisma
+
+# local docker volumes (see docker-compose.yml)
+/data
+/uploads
+/attachments
+
+# AI coding tool skill caches (auto-installed, not app code)
+/.agents
+/.claude
+/.windsurf
+skills-lock.json

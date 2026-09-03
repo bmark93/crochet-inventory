@@ -1,0 +1,132 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Yarn {
+  id            Int      @id @default(autoincrement())
+  brand         String?
+  material      String?
+  thickness     String?
+  colorName     String?  @map("color_name")
+  colorHex      String?  @map("color_hex")
+  notes         String?
+  photoFilename String?  @map("photo_filename")
+  quantity      Int?
+  createdAt     DateTime? @default(now()) @map("created_at")
+  weightGrams   Int?     @map("weight_grams")
+  barcode       String?
+  webshop       String?
+  costPrice     String?  @map("cost_price")
+
+  @@map("yarns")
+}
+
+model Project {
+  id                     Int       @id @default(autoincrement())
+  title                  String?
+  customerName           String?   @map("customer_name")
+  price                  String?
+  deadline               DateTime?
+  notes                  String?
+  status                 String?
+  createdAt              DateTime? @default(now()) @map("created_at")
+  materialCost           String?   @map("cost_price")
+  contactPlatform        String?   @map("contact_platform")
+  familyGuyEpisodes      Int?      @map("family_guy_episodes")
+  advanceAmount          String?   @map("advance_amount")
+  isAdvancePaid          Boolean?  @default(false) @map("is_advance_paid")
+  advancePaymentMethod   String?   @map("advance_payment_method")
+  isRemainingPaid        Boolean?  @default(false) @map("is_remaining_paid")
+  remainingPaymentMethod String?   @map("remaining_payment_method")
+  advanceInvoiceFilename String?   @map("advance_invoice_filename")
+  advanceInvoiceOriginal String?   @map("advance_invoice_original")
+  finalInvoiceFilename   String?   @map("final_invoice_filename")
+  finalInvoiceOriginal   String?   @map("final_invoice_original")
+  shippingMethod         String?   @map("shipping_method")
+
+  photos       ProjectPhoto[]
+  attachments  ProjectAttachment[]
+  timeEntries  ProjectTimeEntry[]
+  yarnsUsed    ProjectYarn[]
+  calculations PriceCalculation[]
+
+  @@map("projects")
+}
+
+model ProjectPhoto {
+  id        Int      @id @default(autoincrement())
+  projectId Int?     @map("project_id")
+  filename  String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("project_photos")
+}
+
+model ProjectAttachment {
+  id           Int      @id @default(autoincrement())
+  projectId    Int?     @map("project_id")
+  filename     String?
+  originalName String?  @map("original_name")
+  project      Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("project_attachments")
+}
+
+model ProjectTimeEntry {
+  id        Int       @id @default(autoincrement())
+  projectId Int?      @map("project_id")
+  startedAt DateTime? @map("started_at")
+  stoppedAt DateTime? @map("stopped_at")
+  project   Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("project_time_entries")
+}
+
+model ProjectYarn {
+  id          Int      @id @default(autoincrement())
+  projectId   Int?     @map("project_id")
+  brand       String?
+  color       String?
+  amount      String?
+  weightGrams Int?     @map("weight_grams")
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("project_yarns")
+}
+
+model Sample {
+  id        Int       @id @default(autoincrement())
+  filename  String
+  title     String?
+  notes     String?
+  createdAt DateTime? @default(now()) @map("created_at")
+
+  @@map("samples")
+}
+
+model PriceCalculation {
+  id            Int       @id @default(autoincrement())
+  title         String?
+  yarnPrice     Int?      @map("yarn_price")
+  patternPrice  Int?      @map("pattern_price")
+  laborCost     Int?      @map("labor_cost")
+  stuffingCost  Int?      @map("stuffing_cost")
+  packagingCost Int?      @map("packaging_cost")
+  extrasCost    Int?      @map("extras_cost")
+  shippingCost  Int?      @map("shipping_cost")
+  otherCost     Int?      @map("other_cost")
+  total         Int?
+  createdAt     DateTime? @default(now()) @map("created_at")
+  projectId     Int?      @map("project_id")
+  project       Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@map("price_calculations")
+}

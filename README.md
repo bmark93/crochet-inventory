@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Horgoltkák
 
-## Getting Started
+Készítői nyilvántartó és árkalkulátor kézműves horgolás vállalkozásokhoz — fonalkészlet, projektek, minták, naptár és ajánlatok egy helyen.
 
-First, run the development server:
+## Funkciók
+
+- **Projektek** — megrendelések nyomon követése státusszal, határidővel, fizetéssel, számlákkal és naptárba exportálással (.ics)
+- **Fonalkészlet** — a raktáron lévő fonalak nyilvántartása márka, szín, anyag és vastagság szerint
+- **Minták** — elkészült minták galériája
+- **Naptár** — a projekt határidők havi nézetben
+- **Árkalkulátor** — költségtételek (fonal, minta, munkaidő, csomagolás stb.) alapján számolt ajánlatok, amik hozzárendelhetők egy projekthez
+
+## Technológia
+
+Next.js (App Router) · Prisma + SQLite · Tailwind CSS
+
+## Fejlesztés
 
 ```bash
+npm install
+npx prisma generate --config prisma7.config.ts
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+A `DATABASE_URL`, `UPLOAD_DIR` és `ATTACH_DIR` környezeti változókat a `.env` / `.env.local` fájlokban kell beállítani.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Éles futtatás (Docker)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+docker compose up -d --build
+```
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+A konténer indításkor automatikusan létrehozza/frissíti az SQLite adatbázis sémáját (`prisma db push`), majd elindítja az appot a `8000`-es porton. A `data`, `uploads` és `attachments` mappák kötetként vannak csatolva, így a tartalom túléli az újraépítést.

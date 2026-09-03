@@ -1,0 +1,30 @@
+import { prisma } from "@/lib/prisma";
+import { YarnForm } from "@/components/yarn-form";
+import { createYarn } from "@/app/actions/yarns";
+
+export const dynamic = "force-dynamic";
+
+export default async function AddYarnPage() {
+  const [brands, materials] = await Promise.all([
+    prisma.yarn.findMany({
+      select: { brand: true },
+      distinct: ["brand"],
+    }),
+    prisma.yarn.findMany({
+      select: { material: true },
+      distinct: ["material"],
+    }),
+  ]);
+
+  return (
+    <YarnForm
+      yarn={null}
+      allBrands={brands.map((b) => b.brand).filter((b): b is string => !!b).sort()}
+      allMaterials={materials
+        .map((m) => m.material)
+        .filter((m): m is string => !!m)
+        .sort()}
+      action={createYarn}
+    />
+  );
+}
