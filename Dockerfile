@@ -9,7 +9,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 ENV DATABASE_URL="file:/data/yarn.db"
-RUN npx prisma generate
+RUN npx prisma generate --config prisma7.config.ts
 RUN npm run build
 
 FROM base AS runner
@@ -20,6 +20,7 @@ ENV UPLOAD_DIR="/uploads"
 ENV ATTACH_DIR="/attachments"
 COPY --from=builder /app ./
 RUN mkdir -p /data /uploads /attachments \
+    && sed -i 's/\r$//' docker-entrypoint.sh \
     && chmod +x docker-entrypoint.sh
 
 EXPOSE 8000

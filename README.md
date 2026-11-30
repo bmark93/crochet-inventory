@@ -4,11 +4,12 @@ Inventory and quote calculator for a handmade crochet business — yarn stock, p
 
 ## Features
 
-- **Projects** — track orders with status, deadline, payments, invoices and calendar export (.ics)
-- **Yarn stock** — inventory of yarn on hand by brand, color, material and thickness
-- **Samples** — gallery of finished sample pieces
-- **Calendar** — monthly view of project deadlines
-- **Price calculator** — quotes built from cost line items (yarn, pattern, labor, packaging, etc.), which can be linked to a project
+- **Studio Dashboard (`/`)** — KPI overview of open orders, receivables, completed revenue & profit, upcoming deadlines and low-stock yarns
+- **Projects (`/projects` & `/projects/archive`)** — separate workspace for open orders (Cards & Kanban views) and a dedicated archive for completed/cancelled projects, with live work timer (per-session delete & quick manual logging), invoice serial numbers, and `.ics` export
+- **Yarn stock (`/yarns`)** — visual swatch inventory with instant filters and one-tap skein stock steppers
+- **Samples (`/samples`)** — editable gallery of finished sample pieces with full-screen lightbox
+- **Calendar (`/calendar`)** — interactive monthly grid + daily/monthly agenda view optimized for mobile and desktop
+- **Price calculator (`/calculator`)** — editable & duplicable quotes with hourly labor helper and one-click project creation
 
 ## Tech stack
 

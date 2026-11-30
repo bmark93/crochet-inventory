@@ -17,8 +17,13 @@ export function DeleteButton({
         if (!confirm(confirmText)) e.preventDefault();
       }}
     >
-      <Button type="submit" variant="outline" size="sm" className="text-destructive hover:text-destructive">
-        <Trash2 />
+      <Button
+        type="submit"
+        variant="outline"
+        size="sm"
+        className="min-h-9 rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
+      >
+        <Trash2 className="size-4" />
       </Button>
     </form>
   );

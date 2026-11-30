@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { UploadCloud, Paperclip, Check, X, FileText } from "lucide-react";
+import { UploadCloud, Paperclip, Check, X, FileText, Receipt } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,6 +18,7 @@ import {
 import {
   ProjectYarnsEditor,
   emptyYarnRow,
+  type StockYarnOption,
   type YarnRowData,
 } from "@/components/project-yarns-editor";
 import {
@@ -26,6 +27,7 @@ import {
   SHIPPING_METHODS,
   CONTACT_PLATFORMS,
 } from "@/lib/constants";
+import { cleanLegacyNone } from "@/lib/money";
 import type { Lang, getDictionary } from "@/lib/i18n/dictionaries";
 import type {
   Project,
@@ -41,17 +43,28 @@ type FullProject = Project & {
 
 type Dict = ReturnType<typeof getDictionary>;
 
+export type ProjectPrefill = {
+  title?: string;
+  price?: string;
+  materialCost?: string;
+  linkedCalculationId?: number;
+};
+
 export function ProjectForm({
   project,
   yarnRows,
+  stockYarns = [],
   allCalculations,
+  prefill,
   action,
   lang,
   t,
 }: {
   project: FullProject | null;
   yarnRows: YarnRowData[];
+  stockYarns?: StockYarnOption[];
   allCalculations: PriceCalculation[];
+  prefill?: ProjectPrefill;
   action: (formData: FormData) => void;
   lang: Lang;
   t: Dict;
@@ -61,41 +74,69 @@ export function ProjectForm({
   const STATUS_LABELS = statusLabels(lang);
   const dateLocale = lang === "en" ? "en-GB" : "hu-HU";
 
+  const initialAdvanceInvoice =
+    cleanLegacyNone(project?.advanceInvoiceNumber) ||
+    cleanLegacyNone(project?.advanceInvoiceOriginal);
+  const initialFinalInvoice =
+    cleanLegacyNone(project?.finalInvoiceNumber) ||
+    cleanLegacyNone(project?.finalInvoiceOriginal);
+
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-6 flex items-center gap-3">
-        <Button variant="outline" size="icon" render={<Link href={backHref} />}>
+        <Button
+          variant="outline"
+          size="icon"
+          className="rounded-xl"
+          render={<Link href={backHref} />}
+        >
           ←
         </Button>
-        <h1
-          className="text-2xl font-bold"
-          style={{ fontFamily: "var(--font-playfair)" }}
-        >
+        <h1 className="text-2xl font-extrabold tracking-tight">
           {project ? f.titleEdit : f.titleAdd}
         </h1>
       </div>
 
-      <form action={action} className="flex flex-col gap-4">
+      <form action={action} className="flex flex-col gap-5 pb-6">
         {/* Alapadatok */}
-        <div className="rounded-2xl border bg-card p-5 shadow-sm">
-          <div className="mb-3 text-xs font-extrabold tracking-wider text-berry uppercase">
+        <div className="rounded-3xl border bg-card p-5 shadow-2xs">
+          <div className="mb-4 text-xs font-bold tracking-wider uppercase text-muted-foreground">
             {f.basics}
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <Label htmlFor="title" className="mb-1.5">{f.name}</Label>
-              <Input id="title" name="title" placeholder={f.namePlaceholder} defaultValue={project?.title ?? ""} />
+              <Label htmlFor="title" className="mb-1.5">
+                {f.name}
+              </Label>
+              <Input
+                id="title"
+                name="title"
+                placeholder={f.namePlaceholder}
+                defaultValue={cleanLegacyNone(project?.title) || prefill?.title || ""}
+              />
             </div>
             <div>
-              <Label htmlFor="customer_name" className="mb-1.5">{f.customerName}</Label>
-              <Input id="customer_name" name="customer_name" placeholder={f.customerNamePlaceholder} defaultValue={project?.customerName ?? ""} />
+              <Label htmlFor="customer_name" className="mb-1.5">
+                {f.customerName}
+              </Label>
+              <Input
+                id="customer_name"
+                name="customer_name"
+                placeholder={f.customerNamePlaceholder}
+                defaultValue={cleanLegacyNone(project?.customerName)}
+              />
             </div>
             <div>
-              <Label htmlFor="contact_platform" className="mb-1.5">{f.contactPlatform}</Label>
+              <Label htmlFor="contact_platform" className="mb-1.5">
+                {f.contactPlatform}
+              </Label>
               <Select
                 name="contact_platform"
-                items={{ __none__: f.choose, ...Object.fromEntries(CONTACT_PLATFORMS.map((m) => [m, m])) }}
-                defaultValue={project?.contactPlatform || "__none__"}
+                items={{
+                  __none__: f.choose,
+                  ...Object.fromEntries(CONTACT_PLATFORMS.map((m) => [m, m])),
+                }}
+                defaultValue={cleanLegacyNone(project?.contactPlatform) || "__none__"}
               >
                 <SelectTrigger id="contact_platform" className="w-full">
                   <SelectValue />
@@ -111,15 +152,35 @@ export function ProjectForm({
               </Select>
             </div>
             <div>
-              <Label htmlFor="price" className="mb-1.5">{f.salePrice}</Label>
-              <Input id="price" name="price" placeholder={f.salePricePlaceholder} defaultValue={project?.price ?? ""} />
+              <Label htmlFor="price" className="mb-1.5">
+                {f.salePrice}
+              </Label>
+              <Input
+                id="price"
+                name="price"
+                placeholder={f.salePricePlaceholder}
+                defaultValue={cleanLegacyNone(project?.price) || prefill?.price || ""}
+              />
             </div>
             <div>
-              <Label htmlFor="material_cost" className="mb-1.5">{f.materialCost}</Label>
-              <Input id="material_cost" name="material_cost" placeholder={f.materialCostPlaceholder} defaultValue={project?.materialCost ?? ""} />
+              <Label htmlFor="material_cost" className="mb-1.5">
+                {f.materialCost}
+              </Label>
+              <Input
+                id="material_cost"
+                name="material_cost"
+                placeholder={f.materialCostPlaceholder}
+                defaultValue={
+                  cleanLegacyNone(project?.materialCost) ||
+                  prefill?.materialCost ||
+                  ""
+                }
+              />
             </div>
             <div>
-              <Label htmlFor="deadline" className="mb-1.5">{f.deadline}</Label>
+              <Label htmlFor="deadline" className="mb-1.5">
+                {f.deadline}
+              </Label>
               <Input
                 id="deadline"
                 name="deadline"
@@ -132,8 +193,14 @@ export function ProjectForm({
               />
             </div>
             <div>
-              <Label htmlFor="status" className="mb-1.5">{f.status}</Label>
-              <Select name="status" items={STATUS_LABELS} defaultValue={project?.status ?? "active"}>
+              <Label htmlFor="status" className="mb-1.5">
+                {f.status}
+              </Label>
+              <Select
+                name="status"
+                items={STATUS_LABELS}
+                defaultValue={project?.status ?? "active"}
+              >
                 <SelectTrigger id="status" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
@@ -147,76 +214,72 @@ export function ProjectForm({
               </Select>
             </div>
             <div className="sm:col-span-2">
-              <Label htmlFor="notes" className="mb-1.5">{f.notes}</Label>
-              <Textarea id="notes" name="notes" rows={3} placeholder={f.notesPlaceholder} defaultValue={project?.notes ?? ""} />
+              <Label htmlFor="notes" className="mb-1.5">
+                {f.notes}
+              </Label>
+              <Textarea
+                id="notes"
+                name="notes"
+                rows={3}
+                placeholder={f.notesPlaceholder}
+                defaultValue={cleanLegacyNone(project?.notes)}
+              />
             </div>
           </div>
         </div>
 
-        {/* Payment */}
-        <div className="rounded-2xl border bg-card p-5 shadow-sm">
-          <div className="mb-3 text-xs font-extrabold tracking-wider text-berry uppercase">
+        {/* Payment & Invoice Serial Numbers (NO file upload!) */}
+        <div className="rounded-3xl border bg-card p-5 shadow-2xs">
+          <div className="mb-4 text-xs font-bold tracking-wider uppercase text-muted-foreground">
             {f.payment}
           </div>
 
           <div className="flex flex-col gap-4">
-            <div className="rounded-xl bg-muted p-4">
-              <div className="mb-3 text-sm font-bold">{f.advance}</div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <Label htmlFor="advance_amount" className="mb-1.5">{f.advanceAmount}</Label>
-                  <Input id="advance_amount" name="advance_amount" placeholder={f.advanceAmountPlaceholder} defaultValue={project?.advanceAmount ?? ""} />
-                </div>
-                <div>
-                  <Label htmlFor="advance_payment_method" className="mb-1.5">{f.advanceMethod}</Label>
-                  <Select
-                    name="advance_payment_method"
-                    items={{ __none__: f.choose, ...Object.fromEntries(PAYMENT_METHODS.map((m) => [m, m])) }}
-                    defaultValue={project?.advancePaymentMethod || "__none__"}
-                  >
-                    <SelectTrigger id="advance_payment_method" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="__none__">{f.choose}</SelectItem>
-                      {PAYMENT_METHODS.map((m) => (
-                        <SelectItem key={m} value={m}>
-                          {m}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="flex items-center gap-2">
+            {/* Advance / Deposit */}
+            <div className="rounded-2xl border bg-muted/40 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-sm font-bold">{f.advance}</span>
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
                   <Checkbox
                     id="is_advance_paid"
                     name="is_advance_paid"
                     value="1"
                     defaultChecked={project?.isAdvancePaid ?? false}
                   />
-                  <Label htmlFor="is_advance_paid" className="cursor-pointer">{f.advancePaid}</Label>
-                </div>
-                <InvoiceField
-                  label={f.advanceInvoice}
-                  fileFieldName="advance_invoice"
-                  deleteFieldName="delete_advance_invoice"
-                  existingFilename={project?.advanceInvoiceFilename ?? null}
-                  existingOriginal={project?.advanceInvoiceOriginal ?? null}
-                />
+                  <span>{f.advancePaid}</span>
+                </label>
               </div>
-            </div>
-
-            <div className="rounded-xl bg-muted p-4">
-              <div className="mb-3 text-sm font-bold">{f.remaining}</div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
                 <div>
-                  <Label htmlFor="remaining_payment_method" className="mb-1.5">{f.remainingMethod}</Label>
+                  <Label htmlFor="advance_amount" className="mb-1.5">
+                    {f.advanceAmount}
+                  </Label>
+                  <Input
+                    id="advance_amount"
+                    name="advance_amount"
+                    placeholder={f.advanceAmountPlaceholder}
+                    defaultValue={cleanLegacyNone(project?.advanceAmount)}
+                    className="bg-card"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="advance_payment_method" className="mb-1.5">
+                    {f.advanceMethod}
+                  </Label>
                   <Select
-                    name="remaining_payment_method"
-                    items={{ __none__: f.choose, ...Object.fromEntries(PAYMENT_METHODS.map((m) => [m, m])) }}
-                    defaultValue={project?.remainingPaymentMethod || "__none__"}
+                    name="advance_payment_method"
+                    items={{
+                      __none__: f.choose,
+                      ...Object.fromEntries(PAYMENT_METHODS.map((m) => [m, m])),
+                    }}
+                    defaultValue={
+                      cleanLegacyNone(project?.advancePaymentMethod) || "__none__"
+                    }
                   >
-                    <SelectTrigger id="remaining_payment_method" className="w-full">
+                    <SelectTrigger
+                      id="advance_payment_method"
+                      className="w-full bg-card"
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -229,39 +292,107 @@ export function ProjectForm({
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="flex items-center gap-2">
+                <div>
+                  <Label htmlFor="advance_invoice_number" className="mb-1.5">
+                    {f.advanceInvoice}
+                  </Label>
+                  <div className="relative">
+                    <Receipt className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-teal" />
+                    <Input
+                      id="advance_invoice_number"
+                      name="advance_invoice_number"
+                      placeholder={f.invoicePlaceholder}
+                      defaultValue={initialAdvanceInvoice}
+                      className="bg-card pl-9 font-mono"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Remaining & Final Invoice Serial */}
+            <div className="rounded-2xl border bg-muted/40 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-sm font-bold">{f.remaining}</span>
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
                   <Checkbox
                     id="is_remaining_paid"
                     name="is_remaining_paid"
                     value="1"
                     defaultChecked={project?.isRemainingPaid ?? false}
                   />
-                  <Label htmlFor="is_remaining_paid" className="cursor-pointer">{f.remainingPaid}</Label>
+                  <span>{f.remainingPaid}</span>
+                </label>
+              </div>
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="remaining_payment_method" className="mb-1.5">
+                    {f.remainingMethod}
+                  </Label>
+                  <Select
+                    name="remaining_payment_method"
+                    items={{
+                      __none__: f.choose,
+                      ...Object.fromEntries(PAYMENT_METHODS.map((m) => [m, m])),
+                    }}
+                    defaultValue={
+                      cleanLegacyNone(project?.remainingPaymentMethod) ||
+                      "__none__"
+                    }
+                  >
+                    <SelectTrigger
+                      id="remaining_payment_method"
+                      className="w-full bg-card"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none__">{f.choose}</SelectItem>
+                      {PAYMENT_METHODS.map((m) => (
+                        <SelectItem key={m} value={m}>
+                          {m}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
-                <InvoiceField
-                  label={f.finalInvoice}
-                  fileFieldName="final_invoice"
-                  deleteFieldName="delete_final_invoice"
-                  existingFilename={project?.finalInvoiceFilename ?? null}
-                  existingOriginal={project?.finalInvoiceOriginal ?? null}
-                />
+                <div>
+                  <Label htmlFor="final_invoice_number" className="mb-1.5">
+                    {f.finalInvoice}
+                  </Label>
+                  <div className="relative">
+                    <Receipt className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-teal" />
+                    <Input
+                      id="final_invoice_number"
+                      name="final_invoice_number"
+                      placeholder={f.finalInvoicePlaceholder}
+                      defaultValue={initialFinalInvoice}
+                      className="bg-card pl-9 font-mono"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         {/* Shipping */}
-        <div className="rounded-2xl border bg-card p-5 shadow-sm">
-          <div className="mb-3 text-xs font-extrabold tracking-wider text-berry uppercase">
+        <div className="rounded-3xl border bg-card p-5 shadow-2xs">
+          <div className="mb-3 text-xs font-bold tracking-wider uppercase text-muted-foreground">
             {f.shipping}
           </div>
-          <Label htmlFor="shipping_method" className="mb-1.5">{f.shippingMethod}</Label>
+          <Label htmlFor="shipping_method" className="mb-1.5">
+            {f.shippingMethod}
+          </Label>
           <Select
             name="shipping_method"
-            items={{ __none__: f.choose, ...Object.fromEntries(SHIPPING_METHODS.map((m) => [m, m])) }}
-            defaultValue={project?.shippingMethod || "__none__"}
+            items={{
+              __none__: f.choose,
+              ...Object.fromEntries(SHIPPING_METHODS.map((m) => [m, m])),
+            }}
+            defaultValue={cleanLegacyNone(project?.shippingMethod) || "__none__"}
           >
-            <SelectTrigger id="shipping_method" className="w-[260px]">
+            <SelectTrigger id="shipping_method" className="w-full sm:w-72">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -278,29 +409,40 @@ export function ProjectForm({
         {/* Photos */}
         <PhotosField existingPhotos={project?.photos ?? []} f={f} />
 
-        {/* Attachments */}
-        <AttachmentsField existingAttachments={project?.attachments ?? []} f={f} />
-
         {/* Yarns used */}
-        <div className="rounded-2xl border bg-card p-5 shadow-sm">
-          <div className="mb-3 text-xs font-extrabold tracking-wider text-berry uppercase">
+        <div className="rounded-3xl border bg-card p-5 shadow-2xs">
+          <div className="mb-3 text-xs font-bold tracking-wider uppercase text-muted-foreground">
             {f.yarnsUsed}
           </div>
-          <ProjectYarnsEditor initialRows={yarnRows} t={t} />
+          <ProjectYarnsEditor
+            initialRows={yarnRows}
+            stockYarns={stockYarns}
+            t={t}
+          />
         </div>
+
+        {/* Attachments */}
+        <AttachmentsField
+          existingAttachments={project?.attachments ?? []}
+          f={f}
+        />
 
         {/* Link a quote */}
         <CalculationsField
           allCalculations={allCalculations}
           currentProjectId={project?.id ?? null}
+          prefillCalculationId={prefill?.linkedCalculationId ?? null}
           f={f}
           dateLocale={dateLocale}
         />
 
         {/* Bonus */}
-        <div className="from-amber-50 to-berry/5 rounded-2xl border bg-gradient-to-br p-5 shadow-sm">
-          <div className="mb-3 text-xs font-extrabold tracking-wider text-berry uppercase">
-            {f.bonus} <span className="font-normal text-muted-foreground normal-case tracking-normal">{f.bonusOptional}</span>
+        <div className="rounded-3xl border bg-card p-5 shadow-2xs">
+          <div className="mb-3 text-xs font-bold tracking-wider uppercase text-muted-foreground">
+            {f.bonus}{" "}
+            <span className="font-normal normal-case tracking-normal">
+              {f.bonusOptional}
+            </span>
           </div>
           <Label htmlFor="family_guy_episodes" className="mb-1.5">
             {f.bonusQuestion}
@@ -310,64 +452,30 @@ export function ProjectForm({
             name="family_guy_episodes"
             type="number"
             min={0}
+            inputMode="numeric"
             placeholder="0"
             defaultValue={project?.familyGuyEpisodes ?? ""}
             className="max-w-[160px]"
           />
         </div>
 
-        <div className="flex gap-2 pb-6">
-          <Button type="submit" className="px-6">
-            <Check /> {t.common.save}
+        {/* STICKY SAVE BAR FOR THUMB ERGONOMICS */}
+        <div className="sticky bottom-18 z-10 flex items-center gap-2.5 rounded-2xl border bg-card/92 p-3 shadow-lg backdrop-blur-md lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+          <Button
+            type="submit"
+            className="min-h-11 flex-1 rounded-xl px-6 text-sm font-bold sm:flex-none"
+          >
+            <Check className="size-4" /> {t.common.save}
           </Button>
-          <Button variant="outline" render={<Link href={backHref} />}>
+          <Button
+            variant="outline"
+            className="min-h-11 rounded-xl px-5"
+            render={<Link href={backHref} />}
+          >
             {t.common.cancel}
           </Button>
         </div>
       </form>
-    </div>
-  );
-}
-
-function InvoiceField({
-  label,
-  fileFieldName,
-  deleteFieldName,
-  existingFilename,
-  existingOriginal,
-}: {
-  label: string;
-  fileFieldName: string;
-  deleteFieldName: string;
-  existingFilename: string | null;
-  existingOriginal: string | null;
-}) {
-  const [deleted, setDeleted] = useState(false);
-
-  return (
-    <div>
-      <Label className="mb-1.5">{label}</Label>
-      {existingFilename && !deleted && (
-        <div className="mb-2 flex items-center gap-2 rounded-lg border bg-muted px-3 py-2 text-sm">
-          <FileText className="size-4 shrink-0 text-berry" />
-          <a
-            href={`/invoices/${existingFilename}`}
-            target="_blank"
-            className="flex-1 truncate underline"
-          >
-            {existingOriginal || existingFilename}
-          </a>
-          <button
-            type="button"
-            onClick={() => setDeleted(true)}
-            className="text-muted-foreground hover:text-destructive"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-      )}
-      {deleted && <input type="hidden" name={deleteFieldName} value="1" />}
-      <Input type="file" name={fileFieldName} className="text-sm" />
     </div>
   );
 }
@@ -396,36 +504,42 @@ function PhotosField({
   }
 
   return (
-    <div className="rounded-2xl border bg-card p-5 shadow-sm">
-      <div className="mb-3 text-xs font-extrabold tracking-wider text-berry uppercase">
+    <div className="rounded-3xl border bg-card p-5 shadow-2xs">
+      <div className="mb-3 text-xs font-bold tracking-wider uppercase text-muted-foreground">
         {f.photos}
       </div>
 
       {existingPhotos.length > 0 && (
-        <div className="mb-3 flex flex-wrap gap-2">
+        <div className="mb-3 flex flex-wrap gap-2.5">
           {existingPhotos.map((photo) => {
             const removed = removedIds.includes(photo.id);
             return (
               <div key={photo.id} className="relative">
                 {removed && (
-                  <input type="hidden" name="delete_photo_ids" value={photo.id} />
+                  <input
+                    type="hidden"
+                    name="delete_photo_ids"
+                    value={photo.id}
+                  />
                 )}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`/uploads/${photo.filename}`}
                   alt=""
-                  className={`size-22 rounded-lg border object-cover ${removed ? "opacity-30 grayscale" : ""}`}
+                  className={`size-22 rounded-xl border object-cover ${removed ? "opacity-30 grayscale" : ""}`}
                 />
                 <button
                   type="button"
                   onClick={() =>
                     setRemovedIds((ids) =>
-                      removed ? ids.filter((id) => id !== photo.id) : [...ids, photo.id]
+                      removed
+                        ? ids.filter((id) => id !== photo.id)
+                        : [...ids, photo.id]
                     )
                   }
-                  className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full border-2 border-white bg-berry text-white"
+                  className="absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full border-2 border-card bg-destructive text-white shadow-xs"
                 >
-                  <X className="size-3" />
+                  <X className="size-3.5" />
                 </button>
               </div>
             );
@@ -434,16 +548,25 @@ function PhotosField({
       )}
 
       {previews.length > 0 && (
-        <div className="mb-3 flex flex-wrap gap-2">
+        <div className="mb-3 flex flex-wrap gap-2.5">
           {previews.map((src, i) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={i} src={src} alt="" className="size-22 rounded-lg border object-cover" />
+            <img
+              key={i}
+              src={src}
+              alt=""
+              className="size-22 rounded-xl border object-cover"
+            />
           ))}
         </div>
       )}
 
       <label
-        className={`block cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${dragOver ? "border-berry bg-berry/5" : "border-berry/30 bg-berry/5"}`}
+        className={`block cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${
+          dragOver
+            ? "border-berry bg-berry/8"
+            : "border-border bg-muted/35 hover:border-berry/40"
+        }`}
         onDragOver={(e) => {
           e.preventDefault();
           setDragOver(true);
@@ -455,9 +578,9 @@ function PhotosField({
           handleFiles(e.dataTransfer.files);
         }}
       >
-        <UploadCloud className="mx-auto mb-1 size-7 text-berry" />
+        <UploadCloud className="mx-auto mb-1.5 size-7 text-berry" />
         <div className="text-sm font-semibold">{f.photosDropzone}</div>
-        <div className="text-xs text-muted-foreground">{f.photosHint}</div>
+        <div className="mt-0.5 text-xs text-muted-foreground">{f.photosHint}</div>
         <input
           ref={inputRef}
           type="file"
@@ -494,9 +617,12 @@ function AttachmentsField({
   }
 
   return (
-    <div className="rounded-2xl border bg-card p-5 shadow-sm">
-      <div className="mb-3 text-xs font-extrabold tracking-wider text-berry uppercase">
-        {f.attachments} <span className="font-normal text-muted-foreground normal-case tracking-normal">{f.attachmentsHint}</span>
+    <div className="rounded-3xl border bg-card p-5 shadow-2xs">
+      <div className="mb-3 text-xs font-bold tracking-wider uppercase text-muted-foreground">
+        {f.attachments}{" "}
+        <span className="font-normal normal-case tracking-normal">
+          {f.attachmentsHint}
+        </span>
       </div>
 
       {existingAttachments.length > 0 && (
@@ -506,18 +632,26 @@ function AttachmentsField({
             return (
               <div
                 key={att.id}
-                className={`flex items-center gap-2 rounded-lg border bg-muted px-3 py-2 text-sm ${removed ? "text-muted-foreground line-through" : ""}`}
+                className={`flex items-center gap-2 rounded-xl border bg-muted/40 px-3 py-2 text-sm ${
+                  removed ? "text-muted-foreground line-through" : ""
+                }`}
               >
                 {removed && (
-                  <input type="hidden" name="delete_attachment_ids" value={att.id} />
+                  <input
+                    type="hidden"
+                    name="delete_attachment_ids"
+                    value={att.id}
+                  />
                 )}
-                <Paperclip className="size-4 shrink-0 text-berry" />
+                <Paperclip className="size-4 shrink-0 text-teal" />
                 <span className="flex-1 truncate">{att.originalName}</span>
                 <button
                   type="button"
                   onClick={() =>
                     setRemovedIds((ids) =>
-                      removed ? ids.filter((id) => id !== att.id) : [...ids, att.id]
+                      removed
+                        ? ids.filter((id) => id !== att.id)
+                        : [...ids, att.id]
                     )
                   }
                   className="text-muted-foreground hover:text-destructive"
@@ -531,10 +665,13 @@ function AttachmentsField({
       )}
 
       {newFiles.length > 0 && (
-        <div className="mb-3 flex flex-col gap-1">
+        <div className="mb-3 flex flex-col gap-1.5">
           {newFiles.map((name, i) => (
-            <div key={i} className="flex items-center gap-2 rounded-lg border bg-muted px-3 py-2 text-sm">
-              <FileText className="size-4 shrink-0 text-berry" />
+            <div
+              key={i}
+              className="flex items-center gap-2 rounded-xl border bg-muted/40 px-3 py-2 text-sm"
+            >
+              <FileText className="size-4 shrink-0 text-teal" />
               {name}
             </div>
           ))}
@@ -542,7 +679,11 @@ function AttachmentsField({
       )}
 
       <label
-        className={`block cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${dragOver ? "border-berry bg-berry/5" : "border-berry/30 bg-berry/5"}`}
+        className={`block cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${
+          dragOver
+            ? "border-teal bg-teal/8"
+            : "border-border bg-muted/35 hover:border-teal/40"
+        }`}
         onDragOver={(e) => {
           e.preventDefault();
           setDragOver(true);
@@ -554,9 +695,11 @@ function AttachmentsField({
           handleFiles(e.dataTransfer.files);
         }}
       >
-        <Paperclip className="mx-auto mb-1 size-7 text-berry" />
+        <Paperclip className="mx-auto mb-1.5 size-7 text-teal" />
         <div className="text-sm font-semibold">{f.attachmentsDropzone}</div>
-        <div className="text-xs text-muted-foreground">{f.attachmentsHint2}</div>
+        <div className="mt-0.5 text-xs text-muted-foreground">
+          {f.attachmentsHint2}
+        </div>
         <input
           ref={inputRef}
           type="file"
@@ -573,30 +716,36 @@ function AttachmentsField({
 function CalculationsField({
   allCalculations,
   currentProjectId,
+  prefillCalculationId,
   f,
   dateLocale,
 }: {
   allCalculations: PriceCalculation[];
   currentProjectId: number | null;
+  prefillCalculationId: number | null;
   f: Dict["projects"]["form"];
   dateLocale: string;
 }) {
-  const [selectedIds, setSelectedIds] = useState<number[]>(
-    allCalculations
+  const [selectedIds, setSelectedIds] = useState<number[]>(() => {
+    const linked = allCalculations
       .filter((c) => c.projectId !== null && c.projectId === currentProjectId)
-      .map((c) => c.id)
-  );
+      .map((c) => c.id);
+    if (prefillCalculationId && !linked.includes(prefillCalculationId)) {
+      linked.push(prefillCalculationId);
+    }
+    return linked;
+  });
 
   return (
-    <div className="rounded-2xl border bg-card p-5 shadow-sm">
+    <div className="rounded-3xl border bg-card p-5 shadow-2xs">
       <div className="mb-3 flex items-center justify-between">
-        <div className="text-xs font-extrabold tracking-wider text-berry uppercase">
+        <div className="text-xs font-bold tracking-wider uppercase text-muted-foreground">
           {f.linkQuote}
         </div>
         <Link
           href="/calculator/add"
           target="_blank"
-          className="text-xs font-semibold text-berry underline"
+          className="text-xs font-bold text-berry hover:underline"
         >
           {f.newQuote}
         </Link>
@@ -612,7 +761,7 @@ function CalculationsField({
               <label
                 key={c.id}
                 htmlFor={`calculation_ids_${c.id}`}
-                className="flex cursor-pointer items-center gap-3 rounded-lg border bg-muted px-3 py-2 text-sm"
+                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border bg-muted/40 px-3.5 py-2.5 text-sm transition-colors hover:bg-accent"
               >
                 <Checkbox
                   id={`calculation_ids_${c.id}`}
@@ -625,7 +774,7 @@ function CalculationsField({
                     )
                   }
                 />
-                <span className="flex-1">
+                <span className="flex-1 font-medium">
                   {c.title || `#${c.id}`}
                   {linkedElsewhere && (
                     <span className="ml-1.5 text-xs text-muted-foreground">
@@ -633,7 +782,7 @@ function CalculationsField({
                     </span>
                   )}
                 </span>
-                <span className="font-bold text-berry">
+                <span className="font-mono font-bold">
                   {(c.total ?? 0).toLocaleString(dateLocale)} Ft
                 </span>
               </label>
