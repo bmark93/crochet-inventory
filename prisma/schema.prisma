@@ -26,6 +26,8 @@ model Yarn {
   webshop       String?
   costPrice     String?  @map("cost_price")
 
+  projectYarns  ProjectYarn[]
+
   @@map("yarns")
 }
 
@@ -46,6 +48,8 @@ model Project {
   advancePaymentMethod   String?   @map("advance_payment_method")
   isRemainingPaid        Boolean?  @default(false) @map("is_remaining_paid")
   remainingPaymentMethod String?   @map("remaining_payment_method")
+  advanceInvoiceNumber   String?   @map("advance_invoice_number")
+  finalInvoiceNumber     String?   @map("final_invoice_number")
   advanceInvoiceFilename String?   @map("advance_invoice_filename")
   advanceInvoiceOriginal String?   @map("advance_invoice_original")
   finalInvoiceFilename   String?   @map("final_invoice_filename")
@@ -85,6 +89,7 @@ model ProjectTimeEntry {
   projectId Int?      @map("project_id")
   startedAt DateTime? @map("started_at")
   stoppedAt DateTime? @map("stopped_at")
+  note      String?
   project   Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@map("project_time_entries")
@@ -93,11 +98,14 @@ model ProjectTimeEntry {
 model ProjectYarn {
   id          Int      @id @default(autoincrement())
   projectId   Int?     @map("project_id")
+  yarnId      Int?     @map("yarn_id")
   brand       String?
   color       String?
+  colorHex    String?  @map("color_hex")
   amount      String?
   weightGrams Int?     @map("weight_grams")
   project     Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  yarn        Yarn?    @relation(fields: [yarnId], references: [id], onDelete: SetNull)
 
   @@map("project_yarns")
 }

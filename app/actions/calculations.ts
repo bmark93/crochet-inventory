@@ -47,8 +47,38 @@ export async function createCalculation(formData: FormData) {
     data: calculationData(formData),
   });
 
-  revalidatePath("/calculator");
+  revalidatePath("/", "layout");
   redirect(`/calculator/${calculation.id}`);
+}
+
+export async function updateCalculation(id: number, formData: FormData) {
+  const calculation = await prisma.priceCalculation.update({
+    where: { id },
+    data: calculationData(formData),
+  });
+
+  revalidatePath("/", "layout");
+  redirect(`/calculator/${calculation.id}`);
+}
+
+export async function duplicateCalculation(id: number) {
+  const src = await prisma.priceCalculation.findUniqueOrThrow({ where: { id } });
+  const copy = await prisma.priceCalculation.create({
+    data: {
+      title: src.title ? `${src.title} (2)` : null,
+      yarnPrice: src.yarnPrice,
+      patternPrice: src.patternPrice,
+      laborCost: src.laborCost,
+      stuffingCost: src.stuffingCost,
+      packagingCost: src.packagingCost,
+      extrasCost: src.extrasCost,
+      shippingCost: src.shippingCost,
+      otherCost: src.otherCost,
+      total: src.total,
+    },
+  });
+  revalidatePath("/", "layout");
+  redirect(`/calculator/${copy.id}`);
 }
 
 export async function deleteCalculation(id: number, _formData: FormData) {

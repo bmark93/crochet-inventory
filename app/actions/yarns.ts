@@ -28,7 +28,7 @@ export async function createYarn(formData: FormData) {
       colorName: str(formData, "color_name"),
       colorHex: str(formData, "color_hex") || "#cccccc",
       notes: str(formData, "notes"),
-      quantity: Math.max(1, toIntOrNull(str(formData, "quantity")) ?? 1),
+      quantity: Math.max(0, toIntOrNull(str(formData, "quantity")) ?? 1),
       weightGrams: toIntOrNull(str(formData, "weight_grams")),
       barcode: str(formData, "barcode"),
       webshop: str(formData, "webshop"),
@@ -63,7 +63,7 @@ export async function updateYarn(id: number, formData: FormData) {
       colorName: str(formData, "color_name"),
       colorHex: str(formData, "color_hex") || "#cccccc",
       notes: str(formData, "notes"),
-      quantity: Math.max(1, toIntOrNull(str(formData, "quantity")) ?? 1),
+      quantity: Math.max(0, toIntOrNull(str(formData, "quantity")) ?? 1),
       weightGrams: toIntOrNull(str(formData, "weight_grams")),
       barcode: str(formData, "barcode"),
       webshop: str(formData, "webshop"),
@@ -72,9 +72,19 @@ export async function updateYarn(id: number, formData: FormData) {
     },
   });
 
-  revalidatePath("/yarns");
-  revalidatePath(`/yarns/${id}`);
+  revalidatePath("/", "layout");
   redirect(`/yarns/${id}`);
+}
+
+export async function adjustYarnQuantity(id: number, delta: number) {
+  const yarn = await prisma.yarn.findUnique({ where: { id } });
+  if (!yarn) return;
+  const nextQty = Math.max(0, (yarn.quantity ?? 0) + delta);
+  await prisma.yarn.update({
+    where: { id },
+    data: { quantity: nextQty },
+  });
+  revalidatePath("/", "layout");
 }
 
 export async function deleteYarn(id: number, _formData: FormData) {

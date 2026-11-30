@@ -58,14 +58,12 @@ export function YarnForm({
         <Button
           variant="outline"
           size="icon"
+          className="rounded-xl"
           render={<Link href={yarn ? `/yarns/${yarn.id}` : "/yarns"} />}
         >
           ←
         </Button>
-        <h1
-          className="text-2xl font-bold"
-          style={{ fontFamily: "var(--font-playfair)" }}
-        >
+        <h1 className="text-2xl font-extrabold tracking-tight">
           {yarn ? f.titleEdit : f.titleAdd}
         </h1>
       </div>
@@ -226,7 +224,7 @@ export function YarnForm({
                 id="quantity"
                 name="quantity"
                 type="number"
-                min={1}
+                min={0}
                 defaultValue={yarn?.quantity ?? 1}
               />
             </div>
@@ -299,12 +297,13 @@ export function YarnForm({
           </div>
         </div>
 
-        <div className="flex gap-2 pb-6">
-          <Button type="submit" className="px-6">
-            <Check /> {t.common.save}
+        <div className="sticky bottom-18 z-10 flex items-center gap-2.5 rounded-2xl border bg-card/92 p-3 shadow-lg backdrop-blur-md lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+          <Button type="submit" className="min-h-11 flex-1 rounded-xl px-6 font-bold sm:flex-none">
+            <Check className="size-4" /> {t.common.save}
           </Button>
           <Button
             variant="outline"
+            className="min-h-11 rounded-xl px-5"
             render={<Link href={yarn ? `/yarns/${yarn.id}` : "/yarns"} />}
           >
             {t.common.cancel}

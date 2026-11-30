@@ -29,6 +29,27 @@ export async function createSample(formData: FormData) {
   redirect("/samples");
 }
 
+export async function updateSample(id: number, formData: FormData) {
+  const sample = await prisma.sample.findUniqueOrThrow({ where: { id } });
+  const photo = formData.get("photo");
+  let filename = sample.filename;
+  if (photo instanceof File && photo.size > 0) {
+    await deleteUpload(sample.filename);
+    filename = await saveImage(photo);
+  }
+  await prisma.sample.update({
+    where: { id },
+    data: {
+      filename,
+      title: str(formData, "title"),
+      notes: str(formData, "notes"),
+    },
+  });
+  revalidatePath("/samples");
+  revalidatePath(`/samples/${id}`);
+  redirect(`/samples/${id}`);
+}
+
 export async function deleteSample(id: number, _formData: FormData) {
   const sample = await prisma.sample.findUnique({ where: { id } });
   if (sample) {
