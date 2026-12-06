@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   Menu,
   Plus,
+  Timer,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -50,6 +51,11 @@ export function Nav({
       icon: KanbanSquare,
       badge: counts.openProjects > 0 ? counts.openProjects : undefined,
       isActive: (p: string) => p === "/projects" || (p.startsWith("/projects/") && !p.startsWith("/projects/archive")),
+    },
+    {
+      href: "/timer",
+      label: t.nav.timer,
+      icon: Timer,
     },
     {
       href: "/projects/archive",
@@ -104,12 +110,13 @@ export function Nav({
   const mobilePrimary = [
     navItems[0], // Dashboard
     navItems[1], // Projects
-    navItems[3], // Yarns
-    navItems[4], // Calculator
+    navItems[2], // Timer
+    navItems[4], // Yarns
   ];
 
   const moreActive =
     pathname.startsWith("/projects/archive") ||
+    pathname.startsWith("/calculator") ||
     pathname.startsWith("/calendar") ||
     pathname.startsWith("/samples");
 
