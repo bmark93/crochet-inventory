@@ -66,25 +66,34 @@ async function getShellState() {
       ]);
 
     let runningBanner: {
-      projectId: number;
+      projectId: number | null;
       projectTitle: string;
       runningSinceMs: number;
       baseSeconds: number;
     } | null = null;
 
-    if (activeTimer?.project && activeTimer.startedAt) {
-      const baseSeconds = activeTimer.project.timeEntries.reduce((sum, e) => {
-        if (!e.startedAt || !e.stoppedAt) return sum;
-        return (
-          sum + Math.floor((e.stoppedAt.getTime() - e.startedAt.getTime()) / 1000)
-        );
-      }, 0);
-      runningBanner = {
-        projectId: activeTimer.project.id,
-        projectTitle: activeTimer.project.title || `#${activeTimer.project.id}`,
-        runningSinceMs: activeTimer.startedAt.getTime(),
-        baseSeconds,
-      };
+    if (activeTimer?.startedAt) {
+      if (activeTimer.project) {
+        const baseSeconds = activeTimer.project.timeEntries.reduce((sum, e) => {
+          if (!e.startedAt || !e.stoppedAt) return sum;
+          return (
+            sum + Math.floor((e.stoppedAt.getTime() - e.startedAt.getTime()) / 1000)
+          );
+        }, 0);
+        runningBanner = {
+          projectId: activeTimer.project.id,
+          projectTitle: activeTimer.project.title || `#${activeTimer.project.id}`,
+          runningSinceMs: activeTimer.startedAt.getTime(),
+          baseSeconds,
+        };
+      } else {
+        runningBanner = {
+          projectId: null,
+          projectTitle: "Szabad stopper",
+          runningSinceMs: activeTimer.startedAt.getTime(),
+          baseSeconds: 0,
+        };
+      }
     }
 
     return {

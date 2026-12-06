@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { Clock, Play, Plus, Square, Trash2 } from "lucide-react";
+import { Check, Clock, Pencil, Play, Plus, Square, Trash2, X } from "lucide-react";
 import {
   addManualTimeEntry,
   deleteTimeEntry,
   startTimer,
   stopTimer,
+  updateTimeEntry,
 } from "@/app/actions/projects";
 import { Input } from "@/components/ui/input";
 import { formatClock, formatDuration } from "@/lib/money";
@@ -39,6 +40,9 @@ export function TimerWidget({
   const [now, setNow] = useState(() => Date.now());
   const [isPending, startTransition] = useTransition();
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editMinutes, setEditMinutes] = useState("");
+  const [editNote, setEditNote] = useState("");
   const [sessionNote, setSessionNote] = useState("");
   const [manualMinutes, setManualMinutes] = useState("");
   const [manualNote, setManualNote] = useState("");
@@ -80,6 +84,23 @@ export function TimerWidget({
     startTransition(async () => {
       await deleteTimeEntry(entryId);
       setDeletingId(null);
+    });
+  }
+
+  function startEditing(s: TimerSessionItem) {
+    setEditingId(s.id);
+    setEditMinutes(String(Math.max(1, Math.round(s.seconds / 60))));
+    setEditNote(s.note || "");
+  }
+
+  function handleSaveEdit(e: React.FormEvent, entryId: number) {
+    e.preventDefault();
+    const mins = Number(editMinutes);
+    if (!Number.isFinite(mins) || mins < 1) return;
+    const noteToSave = editNote;
+    setEditingId(null);
+    startTransition(async () => {
+      await updateTimeEntry(entryId, mins, noteToSave);
     });
   }
 
@@ -289,6 +310,59 @@ export function TimerWidget({
               const activeSession = s.stoppedAt === null;
               const sessionSec = activeSession ? currentRunSeconds : s.seconds;
               const isDeleting = deletingId === s.id;
+              const isEditing = editingId === s.id;
+
+              if (isEditing && !activeSession) {
+                return (
+                  <form
+                    key={s.id}
+                    onSubmit={(e) => handleSaveEdit(e, s.id)}
+                    className="flex flex-col gap-2 rounded-xl border border-teal/50 bg-teal/5 p-2.5 text-xs"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="number"
+                        min={1}
+                        max={1440}
+                        inputMode="numeric"
+                        value={editMinutes}
+                        onChange={(e) => setEditMinutes(e.target.value)}
+                        placeholder={t.timer.customMinutes}
+                        className="h-8 w-20 text-xs"
+                      />
+                      <span className="text-[0.7rem] text-muted-foreground">
+                        {t.timer.customMinutes}
+                      </span>
+                      <Input
+                        type="text"
+                        value={editNote}
+                        onChange={(e) => setEditNote(e.target.value)}
+                        placeholder={t.timer.notePlaceholder}
+                        className="h-8 flex-1 text-xs"
+                      />
+                    </div>
+                    <div className="flex justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(null)}
+                        className="inline-flex h-7 items-center gap-1 rounded-lg border bg-card px-2.5 text-[0.7rem] font-semibold text-muted-foreground hover:text-foreground"
+                      >
+                        <X className="size-3" />
+                        {t.common.cancel}
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={isPending}
+                        className="inline-flex h-7 items-center gap-1 rounded-lg bg-teal px-2.5 text-[0.7rem] font-bold text-white hover:opacity-90 disabled:opacity-40"
+                      >
+                        <Check className="size-3" />
+                        {t.common.save}
+                      </button>
+                    </div>
+                  </form>
+                );
+              }
+
               return (
                 <div
                   key={s.id}
@@ -328,6 +402,19 @@ export function TimerWidget({
                       ? formatClock(sessionSec).full
                       : formatDuration(sessionSec, lang)}
                   </span>
+
+                  {!activeSession && (
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => startEditing(s)}
+                      title={t.timer.editSession}
+                      aria-label={t.timer.editSession}
+                      className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-teal/15 hover:text-teal active:scale-95 disabled:opacity-40"
+                    >
+                      <Pencil className="size-3.5" />
+                    </button>
+                  )}
 
                   <button
                     type="button"

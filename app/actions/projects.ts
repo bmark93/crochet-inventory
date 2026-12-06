@@ -289,3 +289,79 @@ export async function addManualTimeEntry(
   });
   revalidatePath("/", "layout");
 }
+
+export async function updateTimeEntry(
+  entryId: number,
+  minutes: number,
+  note: string
+) {
+  const entry = await prisma.projectTimeEntry.findUnique({
+    where: { id: entryId },
+  });
+  if (!entry || !entry.startedAt) return;
+
+  const safeMinutes = Math.max(1, Math.min(24 * 60, Math.round(minutes)));
+  const newStoppedAt = new Date(
+    entry.startedAt.getTime() + safeMinutes * 60 * 1000
+  );
+
+  await prisma.projectTimeEntry.update({
+    where: { id: entryId },
+    data: {
+      stoppedAt: newStoppedAt,
+      note: note.trim() || null,
+    },
+  });
+  revalidatePath("/", "layout");
+}
+
+export async function startStandaloneTimer() {
+  const running = await prisma.projectTimeEntry.findFirst({
+    where: { projectId: null, stoppedAt: null },
+  });
+  if (!running) {
+    await prisma.projectTimeEntry.create({
+      data: { projectId: null, startedAt: new Date() },
+    });
+  }
+  revalidatePath("/", "layout");
+}
+
+export async function stopStandaloneTimer(
+  entryId: number,
+  projectId: number,
+  note?: string,
+  overrideMinutes?: number
+) {
+  const entry = await prisma.projectTimeEntry.findUnique({
+    where: { id: entryId },
+  });
+  if (!entry || !entry.startedAt) return;
+
+  let stoppedAt = new Date();
+  if (
+    typeof overrideMinutes === "number" &&
+    Number.isFinite(overrideMinutes) &&
+    overrideMinutes >= 1
+  ) {
+    const safeMinutes = Math.max(1, Math.min(24 * 60, Math.round(overrideMinutes)));
+    stoppedAt = new Date(entry.startedAt.getTime() + safeMinutes * 60 * 1000);
+  }
+
+  await prisma.projectTimeEntry.update({
+    where: { id: entryId },
+    data: {
+      projectId,
+      stoppedAt,
+      note: note?.trim() || null,
+    },
+  });
+  revalidatePath("/", "layout");
+}
+
+export async function discardStandaloneTimer(entryId: number) {
+  await prisma.projectTimeEntry.deleteMany({
+    where: { id: entryId, projectId: null, stoppedAt: null },
+  });
+  revalidatePath("/", "layout");
+}
